@@ -1,0 +1,3308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detektif Sains: Simulasi Pengukuran — SMP Negeri 10 Jember</title>
+  <!-- Font Google opsional dengan fallback font sistem agar tetap ringan offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Library PDF versi tetap dari cdnjs.cloudflare.com -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root {
+      --bg-canvas: #f3faf6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eaf4ee;
+      --bg-wood: #fbf5eb;
+      --text-main: #12261d;
+      --text-muted: #466355;
+      --border-soft: #cde0d5;
+      --border-strong: #9bc2ad;
+      --accent-primary: #047857;
+      --accent-primary-hover: #065f46;
+      --accent-primary-shadow: #064e3b;
+      --accent-amber: #d97706;
+      --accent-amber-soft: #fef3c7;
+      --accent-sky: #0284c7;
+      --accent-sky-soft: #e0f2fe;
+      --accent-danger: #dc2626;
+      --accent-danger-soft: #fee2e2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --base-size: 16px;
+    }
+
+    html.large-font {
+      --base-size: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: var(--base-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Pola latar belakang nuansa alam yang sangat lembut */
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(5, 150, 105, 0.08) 0%, transparent 32%),
+        radial-gradient(circle at 88% 14%, rgba(217, 119, 6, 0.07) 0%, transparent 28%),
+        radial-gradient(circle at 50% 95%, rgba(2, 132, 199, 0.06) 0%, transparent 35%);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      margin: 0 0 0.5rem 0;
+      line-height: 1.25;
+      color: var(--text-main);
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0 0 0.85rem 0;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fokus aksesibilitas keyboard */
+    :focus-visible {
+      outline: 3px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar 3 Zona bersih */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 3.5rem;
+    }
+
+    /* Kartu 3D Tactile */
+    .card-3d {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 0 #d5e6dc, 0 12px 24px rgba(4, 120, 87, 0.06);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .surface-subtle {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+    }
+
+    .surface-wood {
+      background: var(--bg-wood);
+      border: 1px solid #ead8b8;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+    }
+
+    /* Tombol Taktil 3D (min target >= 44px) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--accent-primary-shadow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #92400e;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    .btn-sky {
+      background: var(--accent-sky);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #075985;
+    }
+
+    .btn-sky:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 3px 0 var(--border-soft);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    /* Bilah Progres & Stepper Peta Misi */
+    .mission-nav-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 0 #dcebe2;
+    }
+
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 0.9rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #10b981, #d97706);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stepper-scroll {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: thin;
+    }
+
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 40px;
+      padding: 0.45rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-canvas);
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 3px 0 var(--accent-primary-shadow);
+    }
+
+    .step-btn.done {
+      background: #dcfce7;
+      color: #065f46;
+      border-color: #86efac;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Maskot Banner */
+    .mascot-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%);
+      border: 1px solid #bce3ce;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .mascot-avatar {
+      width: 108px;
+      height: 80px;
+      object-fit: cover;
+      object-position: center 22%;
+      border-radius: 12px;
+      border: 2px solid #059669;
+      box-shadow: 0 3px 0 #a7f3d0;
+      background-color: #d1fae5;
+      flex-shrink: 0;
+    }
+
+    /* Input & Kontrol */
+    .field-group {
+      margin-bottom: 1rem;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .textarea-ctrl {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.15);
+    }
+
+    /* Grid Tata Letak */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    /* Two-Zone Sandbox Layout untuk Lab Maya */
+    .lab-split {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .lab-stage {
+      background: linear-gradient(180deg, #effaf4 0%, #e4f2eb 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .lab-controls {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+    }
+
+    /* Slider Kustom Nyaman di HP */
+    .slider-block {
+      margin-bottom: 1rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--accent-primary);
+      font-size: 0.95rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    /* Segmented Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: var(--bg-subtle);
+      padding: 0.35rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      padding: 0.45rem 0.9rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--accent-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Tabel Data Simulasi */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    td.num, th.num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Kotak Umpan Balik / Validasi */
+    .feedback-box {
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 1rem;
+      font-size: 0.9rem;
+      margin-top: 0.65rem;
+      border: 1px solid;
+    }
+
+    .feedback-ok {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .feedback-warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .feedback-err {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    /* Pilihan Kuis */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .choice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-item:hover {
+      border-color: var(--accent-primary);
+      background: #f5fbf8;
+    }
+
+    .choice-item.selected {
+      border-color: var(--accent-primary);
+      background: #ecfdf5;
+      font-weight: 600;
+    }
+
+    /* Modal Konfirmasi & Bantuan */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Lencana Grid */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .badge-card {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    .badge-card.earned {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 4px 0 #fde68a;
+    }
+
+    .badge-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.7);
+    }
+
+    /* Nav Bawah Antar Misi */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Konfeti Kanvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Chart Canvas */
+    .chart-container {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    #dataChartCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Responsif HP kecil */
+    @media (max-width: 860px) {
+      .lab-split, .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .topbar-meta {
+        display: none;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .container {
+        padding: 0.85rem 0.8rem 2.5rem;
+      }
+      .card-3d {
+        padding: 1rem;
+      }
+      .mascot-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .topbar-inner {
+        padding: 0.55rem 0.8rem;
+        gap: 0.5rem;
+      }
+      .brand-title {
+        font-size: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <audio id="bgmPlayer" loop preload="auto" src="/assets/aistudio/LAGU_MUSIK_HARI_MERDEKA__17-AGUSTUS-1945_KARAOKE__UNTUK_UPACARA_17_AGUSTUS_IRANGAN_MUSIK_AGUSTUS_737d7313.mp3"></audio>
+
+  <!-- Top Bar 3 Zona -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand-title">Detektif Sains</span>
+      <div class="topbar-meta" id="topbarMeta">
+        <span>IPA Kelas 7</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>SMP Negeri 10 Jember</span>
+        <span aria-hidden="true">&middot;</span>
+        <span id="metaStudentName">Belum masuk</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnFontSize" aria-label="Perbesar atau perkecil ukuran huruf">Aa+</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSound" aria-label="Aktifkan atau bisukan efek suara">Suara: Aktif</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetModal">Mulai Ulang</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Navigasi Peta Misi & Progres -->
+    <section class="mission-nav-wrap" aria-label="Peta Progres Misi">
+      <div class="progress-header">
+        <div>
+          <strong id="progressLabel">Progres Investigasi: 0 dari 8 tahap</strong>
+          <div style="font-size: 0.84rem; color: var(--text-muted);" id="scoreSummaryLine">
+            Poin: <span class="tabular" id="topPoints">0</span> &middot; Lencana: <span class="tabular" id="topBadges">0/7</span> &middot; Level: <span id="topLevel">Calon Detektif</span>
+          </div>
+        </div>
+        <div style="font-size: 0.84rem; color: var(--text-muted);">
+          Tersimpan otomatis di perangkat
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+      <nav class="stepper-scroll" id="stepperNav" aria-label="Daftar Tahap Misi"></nav>
+    </section>
+
+    <!-- Kontainer Tahap Aktif -->
+    <div id="stageContainer"></div>
+  </main>
+
+  <!-- Modal Konfirmasi Mulai Ulang -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h3 id="resetModalTitle">Mulai Ulang Semua Jawaban?</h3>
+      <p style="color: var(--text-muted);">
+        Seluruh data identitas, catatan eksperimen Lab Maya, jawaban misi, dan skor evaluasi yang tersimpan akan dihapus bersih. Tindakan ini tidak dapat dibatalkan.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 1.25rem;">
+        <button type="button" class="btn btn-ghost" id="btnCancelReset">Batal</button>
+        <button type="button" class="btn btn-amber" id="btnConfirmReset">Ya, Mulai Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Informasi/Peringatan Ramah -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card">
+      <h3 id="infoModalTitle">Informasi</h3>
+      <div id="infoModalBody" style="color: var(--text-muted);"></div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+        <button type="button" class="btn btn-primary" id="btnCloseInfo">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       KONFIGURASI KONTEN & PARAMETER LAB MAYA (MUDAH DIEDIT GURU)
+       Ubah teks, soal, bahan benda, dan batas slider di objek APP_CONFIG ini.
+       ========================================================================= */
+    const APP_CONFIG = {
+      schoolName: "SMP Negeri 10 Jember",
+      gradePhase: "SMP / Kelas 7 / Fase D",
+      subject: "IPA (Fisika)",
+      topic: "Simulasi Pengukuran pada Benda Beraturan dan Benda Tak Beraturan",
+      duration: "3 JP (± 120 menit)",
+      mascotName: "Detektif Raka",
+      mascotPhoto: "/assets/aistudio/Laboratorium_IPA_Besaran_7c2b4d76.webp",
+      backsoundUrl: "/assets/aistudio/LAGU_MUSIK_HARI_MERDEKA__17-AGUSTUS-1945_KARAOKE__UNTUK_UPACARA_17_AGUSTUS_IRANGAN_MUSIK_AGUSTUS_737d7313.mp3",
+      learningObjectives: [
+        "1. Mengidentifikasi besaran pokok dan turunan, menggunakan satuan SI, serta mengonversi satuan.",
+        "2. Mengukur besaran dengan satuan baku dan tak baku serta menggunakan alat ukur yang sesuai.",
+        "3. Mengukur besaran panjang, massa, waktu, dan suhu menggunakan alat ukur yang sesuai.",
+        "4. Mengukur besaran menggunakan jangka sorong, mikrometer sekrup, dan neraca.",
+        "5. Mengukur besaran turunan (luas dan volume) dengan satuan baku."
+      ],
+      missions: [
+        { id: 0, short: "0. Identitas", title: "Markas Detektif Sains", badge: "Kartu Detektif" },
+        { id: 1, short: "1. Masalah", title: "Misi 1: Temukan Masalah", badge: "Mata Jeli" },
+        { id: 2, short: "2. Konsep", title: "Misi 2: Pelajari Konsep", badge: "Pustakawan SI" },
+        { id: 3, short: "3. Lab Maya", title: "Misi 3: Lab Maya Pengukuran", badge: "Peneliti Lab" },
+        { id: 4, short: "4. Olah Data", title: "Misi 4: Olah Data & Grafik", badge: "Analis Grafik" },
+        { id: 5, short: "5. Solusi", title: "Misi 5: Rancang Solusi STEM", badge: "Perancang Alat" },
+        { id: 6, short: "6. Simpulan", title: "Misi 6: Simpulkan & Refleksi", badge: "Pemikir Kritis" },
+        { id: 7, short: "7. Evaluasi", title: "Misi 7: Uji Kasus Evaluasi", badge: "Detektif Juara" },
+        { id: 8, short: "8. Rekap PDF", title: "Rekap Laporan & Unduh PDF", badge: "Laporan Lengkap" }
+      ],
+      /* Parameter ilmiah Lab Maya:
+         - Benda beraturan: volume V = p * l * t (cm^3), massa m = rho * V (gram)
+         - Benda tak beraturan: volume air akhir V1 = V0 + V_benda (mL = cm^3), massa m = rho * V_benda */
+      labMaterialsRegular: [
+        { id: "jati", name: "Balok Kayu Jati Jember", density: 0.70, colorTop: "#d99b52", colorFront: "#b87a35", colorSide: "#925c22" },
+        { id: "kapur", name: "Balok Batu Kapur", density: 2.40, colorTop: "#e5e7eb", colorFront: "#cbd5e1", colorSide: "#94a3b8" },
+        { id: "aluminium", name: "Balok Aluminium", density: 2.70, colorTop: "#d1d5db", colorFront: "#9ca3af", colorSide: "#6b7280" }
+      ],
+      labMaterialsIrregular: [
+        { id: "batu_bedadung", name: "Batu Kali Bedadung", density: 2.65, color: "#64748b", stroke: "#334155" },
+        { id: "kelereng", name: "Kelereng Kaca Padat", density: 2.50, color: "#0ea5e9", stroke: "#0369a1" },
+        { id: "kuningan", name: "Pemberat Kuningan", density: 8.50, color: "#eab308", stroke: "#a16207" }
+      ],
+      sliderLimits: {
+        pMin: 2.0, pMax: 10.0, pStep: 0.5,
+        lMin: 2.0, lMax: 8.0, lStep: 0.5,
+        tMin: 1.0, tMax: 8.0, tStep: 0.5,
+        v0Min: 80, v0Max: 150, v0Step: 5,
+        vObjMin: 15, vObjMax: 75, vObjStep: 5,
+        tempMin: 20, tempMax: 80, tempStep: 1
+      },
+      /* Soal Evaluasi Misi 7 (dapat diedit guru) */
+      evalQuestions: [
+        {
+          id: "q1",
+          tp: "TP 1: Besaran & Konversi SI",
+          text: "Seorang siswa di SMPN 10 Jember mengukur kotak edamame dan memperoleh luas alas 250 cm². Manakah pernyataan yang benar mengenai besaran luas dan hasil konversinya ke satuan SI?",
+          options: [
+            "Luas adalah besaran pokok, bernilai 2,5 m²",
+            "Luas adalah besaran turunan dari panjang, bernilai 0,025 m²",
+            "Luas adalah besaran turunan dari massa, bernilai 25 m²",
+            "Luas adalah besaran pokok, bernilai 0,25 m²"
+          ],
+          correct: 1,
+          hint1: "Ingat, 1 m = 100 cm, maka 1 m² = 100 cm × 100 cm = 10.000 cm².",
+          hint2: "Luas diturunkan dari besaran pokok panjang (p × l), sehingga 250 ÷ 10.000 = 0,025 m².",
+          explanation: "Luas merupakan besaran turunan yang diturunkan dari besaran pokok panjang (satuan SI: m²). Karena 1 m² = 10.000 cm², maka 250 cm² = 250 / 10.000 = 0,025 m²."
+        },
+        {
+          id: "q2",
+          tp: "TP 2 & TP 3: Satuan Baku & Alat Ukur",
+          text: "Petani kopi ingin menimbang massa biji kopi secara akurat, mencatat lama penjemuran, dan mengukur suhu air seduhan. Pasangan alat ukur dan satuan SI yang paling tepat adalah...",
+          options: [
+            "Neraca (gram), jam pasir (menit), termometer (°C)",
+            "Neraca (kilogram), stopwatch (sekon), termometer (kelvin)",
+            "Jengkal (jengkal), stopwatch (jam), termometer (kelvin)",
+            "Gelas ukur (liter), neraca (kilogram), penggaris (meter)"
+          ],
+          correct: 1,
+          hint1: "Perhatikan satuan Sistem Internasional (SI) untuk massa, waktu, dan suhu.",
+          hint2: "Dalam SI, massa bersatuan kilogram (kg), waktu sekon (s), dan suhu kelvin (K).",
+          explanation: "Alat ukur baku untuk massa adalah neraca (SI: kilogram), untuk waktu adalah stopwatch (SI: sekon), dan untuk suhu adalah termometer (SI: kelvin)."
+        },
+        {
+          id: "q3",
+          tp: "TP 4: Jangka Sorong",
+          text: "Pada pengukuran diameter biji kopi dengan jangka sorong (ketelitian 0,01 cm), angka 0 skala nonius berada tepat di sebelah kanan garis 2,4 cm pada skala utama, dan garis nonius ke-6 berimpit lurus dengan skala utama. Berapakah hasil pengukurannya?",
+          options: [
+            "2,40 cm",
+            "2,46 cm",
+            "2,64 cm",
+            "3,00 cm"
+          ],
+          correct: 1,
+          hint1: "Rumus Jangka Sorong: Skala Utama + (Skala Nonius × 0,01 cm).",
+          hint2: "Skala Utama = 2,4 cm dan Skala Nonius = 6 × 0,01 cm = 0,06 cm.",
+          explanation: "Hasil bacaan = Skala Utama + (Skala Nonius × ketelitian) = 2,4 cm + (6 × 0,01 cm) = 2,46 cm."
+        },
+        {
+          id: "q4",
+          tp: "TP 5: Volume Benda Beraturan",
+          text: "Sebuah balok kayu jati berukuran panjang 8,0 cm, lebar 5,0 cm, dan tinggi 2,5 cm. Berapakah volume balok tersebut dalam cm³ dan mL?",
+          options: [
+            "15,5 cm³ atau 15,5 mL",
+            "40,0 cm³ atau 40,0 mL",
+            "100,0 cm³ atau 100,0 mL",
+            "200,0 cm³ atau 200,0 mL"
+          ],
+          correct: 2,
+          hint1: "Volume balok beraturan dihitung dengan V = p × l × t. Ingat 1 cm³ = 1 mL.",
+          hint2: "Hitung 8,0 × 5,0 × 2,5 = 40 × 2,5.",
+          explanation: "Volume balok = p × l × t = 8,0 cm × 5,0 cm × 2,5 cm = 100,0 cm³. Karena 1 cm³ = 1 mL, maka volumenya setara dengan 100,0 mL."
+        },
+        {
+          id: "q5",
+          tp: "TP 4 & TP 5: Benda Tak Beraturan & Neraca",
+          text: "Gelas ukur berisi air 110 mL. Setelah sebuah batu kali Bedadung tenggelam seluruhnya, permukaan dasar meniskus air terbaca 155 mL. Jika neraca menunjukkan massa batu 119,25 g, berapakah volume batu tersebut?",
+          options: [
+            "45 cm³",
+            "110 cm³",
+            "155 cm³",
+            "265 cm³"
+          ],
+          correct: 0,
+          hint1: "Volume benda tak beraturan yang tenggelam sama dengan selisih volume air akhir dan awal.",
+          hint2: "V_batu = V_akhir - V_awal = 155 mL - 110 mL, dan 1 mL = 1 cm³.",
+          explanation: "Volume batu = V_akhir - V_awal = 155 mL - 110 mL = 45 mL = 45 cm³. Massa 119,25 g diukur oleh neraca untuk besaran massa, sedangkan volume didapat dari selisih tinggi air."
+        }
+      ],
+      references: [
+        "Buku Teks Ilmu Pengetahuan Alam SMP/MTs Kelas VII Kurikulum Merdeka, Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi Republik Indonesia.",
+        "Sistem Satuan Internasional (SI) — Bureau International des Poids et Mesures (BIPM): 7 Besaran Pokok (m, kg, s, K, A, cd, mol) dan Besaran Turunan.",
+        "Panduan Praktikum Pengukuran IPA SMP: Penggunaan Mistar, Jangka Sorong, Mikrometer Sekrup, Neraca Tiga Lengan/Digital, Gelas Ukur (pembacaan meniskus cekung sejajar mata), Stopwatch, dan Termometer."
+      ]
+    };
+
+    /* =========================================================================
+       STATE APLIKASI & PENYIMPANAN OTOMATIS (localStorage)
+       ========================================================================= */
+    const STORAGE_KEY = "detektif_sains_pengukuran_smpn10_v1";
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function createInitialState() {
+      return {
+        currentStage: 0,
+        unlockedStage: 0,
+        soundEnabled: true,
+        largeFont: false,
+        identity: {
+          name: "",
+          className: "",
+          absent: "",
+          date: todayISO()
+        },
+        mission1: {
+          handSizeSlider: 18,
+          whyDifferent: "",
+          hypothesisStone: "",
+          inquiryQuestion: ""
+        },
+        mission2: {
+          activeTab: "pokok",
+          convValueCm: 250,
+          classification: { panjang: "", luas: "", massa: "", volume: "" },
+          matching: { diameter: "", ketebalan: "", massa: "", waktu: "" },
+          convAnswerM: "",
+          convAnswerCm3: "",
+          checked: false,
+          score: 0
+        },
+        mission3: {
+          activeLab: "regular",
+          /* Parameter aktif slider Lab A */
+          regMaterial: "jati",
+          regP: 5.0,
+          regL: 3.0,
+          regT: 2.0,
+          /* Parameter aktif slider Lab B */
+          irrMaterial: "batu_bedadung",
+          irrV0: 100,
+          irrVObj: 35,
+          irrSubmerged: false,
+          /* Parameter aktif Lab C (Alat Presisi) */
+          caliperTargetHundredths: 234, // 2.34 cm
+          caliperGuess: "",
+          caliperStatus: "",
+          micrometerTargetHundredths: 578, // 5.78 mm
+          micrometerGuess: "",
+          micrometerStatus: "",
+          balanceH: 100,
+          balanceT: 40,
+          balanceU: 5.5,
+          tempC: 27,
+          /* Rekaman Data Simulasi */
+          regularRecords: [],
+          irregularRecords: [],
+          precisionVerifiedCount: 0,
+          varIndependent: "",
+          varDependent: "",
+          varControl: "",
+          labNotes: ""
+        },
+        mission4: {
+          convBigVolumeM3: "",
+          convBigVolumeML: "",
+          patternInterpretation: ""
+        },
+        mission5: {
+          toolStone: "",
+          toolCoffeeSkin: "",
+          toolBox: "",
+          toolTemp: "",
+          designProcedure: "",
+          designReason: "",
+          meniscusPrediction: ""
+        },
+        mission6: {
+          conclusionCompare: "",
+          dailyLifeLink: "",
+          selfRating: 4,
+          reflectionNote: ""
+        },
+        mission7: {
+          answers: {},
+          hintsUsed: {},
+          submitted: false,
+          score: 0
+        }
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          identity: { ...base.identity, ...(parsed.identity || {}) },
+          mission1: { ...base.mission1, ...(parsed.mission1 || {}) },
+          mission2: { ...base.mission2, ...(parsed.mission2 || {}) },
+          mission3: { ...base.mission3, ...(parsed.mission3 || {}) },
+          mission4: { ...base.mission4, ...(parsed.mission4 || {}) },
+          mission5: { ...base.mission5, ...(parsed.mission5 || {}) },
+          mission6: { ...base.mission6, ...(parsed.mission6 || {}) },
+          mission7: { ...base.mission7, ...(parsed.mission7 || {}) }
+        };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        /* Abaikan bila localStorage tidak tersedia (mode privat) */
+      }
+    }
+
+    /* =========================================================================
+       EFEK SUARA WEBAUDIO & KONFETI RINGAN
+       ========================================================================= */
+    let audioCtx = null;
+    function playTone(freq, duration = 0.12, type = "sine", delay = 0) {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 0.12, "triangle", 0);
+      playTone(659.25, 0.12, "triangle", 0.09);
+      playTone(783.99, 0.20, "triangle", 0.18);
+    }
+
+    function playClickTone() {
+      playTone(440, 0.06, "sine", 0);
+    }
+
+    function triggerConfetti() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#059669", "#d97706", "#0284c7", "#10b981", "#f59e0b"];
+      const pieces = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 6,
+        vy: 3 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function step() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frames < 95) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* =========================================================================
+       UTILITAS ANGKA INDONESIA & VALIDASI TAHAP
+       ========================================================================= */
+    function fmtID(num, decimals = 2) {
+      if (Number.isNaN(num) || num === null || num === undefined) return "-";
+      return Number(num).toLocaleString("id-ID", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showInfoModal(title, htmlBody) {
+      document.getElementById("infoModalTitle").textContent = title;
+      document.getElementById("infoModalBody").innerHTML = htmlBody;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function validateStage(stageId) {
+      const missing = [];
+      if (stageId === 0) {
+        if (!appState.identity.name.trim()) missing.push("Nama Lengkap");
+        if (!appState.identity.className.trim()) missing.push("Kelas");
+        if (!appState.identity.absent.trim()) missing.push("Nomor Absen");
+      } else if (stageId === 1) {
+        if (appState.mission1.whyDifferent.trim().length < 8) missing.push("Penjelasan mengapa hasil jengkal berbeda (min. 8 karakter)");
+        if (appState.mission1.hypothesisStone.trim().length < 8) missing.push("Dugaan awal cara mengukur volume batu tak beraturan");
+        if (appState.mission1.inquiryQuestion.trim().length < 8) missing.push("Pertanyaan penyelidikan untuk Lab Maya");
+      } else if (stageId === 2) {
+        const c = appState.mission2.classification;
+        const m = appState.mission2.matching;
+        if (!c.panjang || !c.luas || !c.massa || !c.volume) missing.push("Klasifikasi 4 besaran pokok/turunan");
+        if (!m.diameter || !m.ketebalan || !m.massa || !m.waktu) missing.push("Pasangan 4 alat ukur yang sesuai");
+        if (!String(appState.mission2.convAnswerM).trim() || !String(appState.mission2.convAnswerCm3).trim()) {
+          missing.push("Isian konversi cepat satuan");
+        }
+        if (!appState.mission2.checked) missing.push("Klik tombol 'Periksa Jawaban Misi 2'");
+      } else if (stageId === 3) {
+        if (appState.mission3.regularRecords.length < 3) missing.push("Rekam minimal 3 data percobaan Benda Beraturan (Lab A)");
+        if (appState.mission3.irregularRecords.length < 3) missing.push("Rekam minimal 3 data percobaan Benda Tak Beraturan (Lab B)");
+        if (appState.mission3.precisionVerifiedCount < 1) missing.push("Verifikasi minimal 1 pembacaan alat presisi (Lab C)");
+        if (appState.mission3.varIndependent.trim().length < 3) missing.push("Isian Variabel Bebas");
+        if (appState.mission3.varDependent.trim().length < 3) missing.push("Isian Variabel Terikat");
+        if (appState.mission3.varControl.trim().length < 3) missing.push("Isian Variabel Kontrol");
+        if (appState.mission3.labNotes.trim().length < 8) missing.push("Catatan Pengamatan Lab Maya");
+      } else if (stageId === 4) {
+        if (!String(appState.mission4.convBigVolumeM3).trim()) missing.push("Konversi volume ke m³");
+        if (!String(appState.mission4.convBigVolumeML).trim()) missing.push("Konversi volume ke mL");
+        if (appState.mission4.patternInterpretation.trim().length < 10) missing.push("Interpretasi pola grafik dan ketelitian alat");
+      } else if (stageId === 5) {
+        if (!appState.mission5.toolStone || !appState.mission5.toolCoffeeSkin || !appState.mission5.toolBox || !appState.mission5.toolTemp) {
+          missing.push("Pilihan 4 alat ukur untuk kasus koperasi sekolah");
+        }
+        if (appState.mission5.designProcedure.trim().length < 10) missing.push("Langkah rancangan prosedur pengukuran");
+        if (appState.mission5.designReason.trim().length < 8) missing.push("Alasan ilmiah pemilihan alat");
+        if (appState.mission5.meniscusPrediction.trim().length < 8) missing.push("Prediksi akibat kesalahan posisi mata melihat meniskus");
+      } else if (stageId === 6) {
+        if (appState.mission6.conclusionCompare.trim().length < 10) missing.push("Kesimpulan perbandingan benda beraturan & tak beraturan");
+        if (appState.mission6.dailyLifeLink.trim().length < 8) missing.push("Kaitan pengukuran dengan kehidupan sehari-hari");
+        if (appState.mission6.reflectionNote.trim().length < 5) missing.push("Refleksi belajar singkat");
+      } else if (stageId === 7) {
+        if (Object.keys(appState.mission7.answers).length < APP_CONFIG.evalQuestions.length) {
+          missing.push("Jawab seluruh " + APP_CONFIG.evalQuestions.length + " soal evaluasi");
+        }
+        if (!appState.mission7.submitted) missing.push("Klik 'Kumpulkan Jawaban Evaluasi'");
+      }
+      return missing;
+    }
+
+    function computeGamification() {
+      let completedCount = 0;
+      const earnedBadges = [];
+      for (let i = 0; i <= 7; i++) {
+        if (validateStage(i).length === 0) {
+          completedCount++;
+          earnedBadges.push(i);
+        }
+      }
+      if (completedCount === 8) earnedBadges.push(8);
+      const m2Pts = appState.mission2.score * 5;
+      const m7Pts = appState.mission7.score * 10;
+      const labPts = Math.min(30, (appState.mission3.regularRecords.length + appState.mission3.irregularRecords.length) * 5);
+      const totalPoints = completedCount * 15 + m2Pts + m7Pts + labPts;
+      let level = "Calon Detektif";
+      if (completedCount >= 7 && totalPoints >= 180) level = "Detektif Utama Sains";
+      else if (completedCount >= 4) level = "Detektif Terampil";
+      else if (completedCount >= 1) level = "Detektif Muda";
+      return { completedCount, earnedBadges, totalPoints, level };
+    }
+
+    /* =========================================================================
+       ILUSTRASI SVG MASKOT & LAB MAYA 3D
+       ========================================================================= */
+    function renderMascotSVG() {
+      return `<img class="mascot-avatar" src="${escapeHTML(APP_CONFIG.mascotPhoto)}" alt="Foto ${escapeHTML(APP_CONFIG.mascotName)} bersama siswa di Laboratorium IPA SMP Negeri 10 Jember" referrerpolicy="no-referrer" />`;
+    }
+
+    function renderMascotBanner(speechText) {
+      return `
+        <div class="mascot-box">
+          ${renderMascotSVG()}
+          <div>
+            <div style="font-weight: 800; font-family: var(--font-display); color: #065f46; margin-bottom: 0.2rem;">
+              ${escapeHTML(APP_CONFIG.mascotName)} — Pemandu Kasus Sains
+            </div>
+            <p style="margin: 0; font-size: 0.94rem; color: var(--text-main);">${speechText}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /* SVG 3D Balok Benda Beraturan + Penggaris + Neraca */
+    function renderRegularLabSVG() {
+      const mat = APP_CONFIG.labMaterialsRegular.find(m => m.id === appState.mission3.regMaterial) || APP_CONFIG.labMaterialsRegular[0];
+      const p = Number(appState.mission3.regP);
+      const l = Number(appState.mission3.regL);
+      const t = Number(appState.mission3.regT);
+
+      // Skala proyeksi isometrik agar muat di viewBox 460x280
+      const scale = 15;
+      const px = p * scale;
+      const hy = t * scale;
+      const dx = l * scale * 0.55;
+      const dy = l * scale * 0.35;
+
+      const x0 = 58;
+      const yBase = 215;
+      const yTop = yBase - hy;
+
+      // Titik-titik sudut balok 3D
+      const F_BL = `${x0},${yBase}`;
+      const F_BR = `${x0 + px},${yBase}`;
+      const F_TR = `${x0 + px},${yTop}`;
+      const F_TL = `${x0},${yTop}`;
+
+      const B_TL = `${x0 + dx},${yTop - dy}`;
+      const B_TR = `${x0 + px + dx},${yTop - dy}`;
+      const B_BR = `${x0 + px + dx},${yBase - dy}`;
+
+      const vol = p * l * t;
+      const massG = mat.density * vol;
+
+      // Skala penggaris di bawah balok
+      let rulerTicks = "";
+      for (let cm = 0; cm <= 10; cm++) {
+        const rx = x0 + cm * scale;
+        rulerTicks += `<line x1="${rx}" y1="226" x2="${rx}" y2="237" stroke="#1e293b" stroke-width="1.5"/>`;
+        rulerTicks += `<text x="${rx}" y="250" font-size="10" text-anchor="middle" fill="#1e293b" font-family="monospace">${cm}</text>`;
+      }
+
+      return `
+      <svg viewBox="0 0 480 270" width="100%" height="auto" role="img" aria-label="Visualisasi 3D balok beraturan di atas penggaris dan neraca digital">
+        <!-- Latar Meja Lab Kayu Hangat -->
+        <rect x="0" y="210" width="480" height="60" rx="8" fill="#e7d6ba"/>
+        <line x1="0" y1="210" x2="480" y2="210" stroke="#c4ab82" stroke-width="2"/>
+
+        <!-- Balok 3D -->
+        <polygon points="${F_TL} ${F_TR} ${B_TR} ${B_TL}" fill="${mat.colorTop}" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+        <polygon points="${F_BL} ${F_BR} ${F_TR} ${F_TL}" fill="${mat.colorFront}" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+        <polygon points="${F_BR} ${B_BR} ${B_TR} ${F_TR}" fill="${mat.colorSide}" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+
+        <!-- Label Dimensi p, l, t -->
+        <text x="${x0 + px / 2}" y="${yBase - 6}" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">p = ${fmtID(p,1)} cm</text>
+        <text x="${x0 + px + dx + 8}" y="${yTop + hy / 2}" font-size="11" font-weight="bold" fill="#0f172a">t = ${fmtID(t,1)} cm</text>
+        <text x="${x0 + px + dx / 2 + 12}" y="${yTop - dy / 2 - 4}" font-size="11" font-weight="bold" fill="#0f172a">l = ${fmtID(l,1)} cm</text>
+
+        <!-- Penggaris Mistar -->
+        <rect x="${x0 - 8}" y="226" width="${10 * scale + 18}" height="28" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+        ${rulerTicks}
+        <text x="${x0 + 10 * scale + 16}" y="244" font-size="10" font-weight="bold" fill="#92400e">cm</text>
+
+        <!-- Neraca Digital di Kanan -->
+        <g transform="translate(310, 145)">
+          <rect x="10" y="16" width="140" height="10" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+          <rect x="0" y="26" width="160" height="44" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+          <rect x="20" y="34" width="120" height="24" rx="4" fill="#064e3b"/>
+          <text x="80" y="51" font-size="13" font-weight="bold" text-anchor="middle" fill="#6ee7b7" font-family="monospace">${fmtID(massG, 1)} g</text>
+          <text x="80" y="10" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#334155">Neraca Digital</text>
+        </g>
+      </svg>`;
+    }
+
+    /* SVG 3D Gelas Ukur + Meniskus Cekung + Benda Tak Beraturan */
+    function renderIrregularLabSVG() {
+      const mat = APP_CONFIG.labMaterialsIrregular.find(m => m.id === appState.mission3.irrMaterial) || APP_CONFIG.labMaterialsIrregular[0];
+      const v0 = Number(appState.mission3.irrV0);
+      const vObj = Number(appState.mission3.irrVObj);
+      const submerged = Boolean(appState.mission3.irrSubmerged);
+      const vNow = submerged ? v0 + vObj : v0;
+
+      // Gelas ukur kapasitas 250 mL: y=240 (0 mL) s.d. y=40 (250 mL) -> 0.8 px per mL
+      const yBottom = 240;
+      const pxPerML = 0.8;
+      const yWater = yBottom - vNow * pxPerML;
+      const waterH = vNow * pxPerML;
+
+      // Skala gelas ukur
+      let ticks = "";
+      for (let ml = 50; ml <= 250; ml += 25) {
+        const ty = yBottom - ml * pxPerML;
+        const isMajor = ml % 50 === 0;
+        ticks += `<line x1="138" y1="${ty}" x2="${isMajor ? 162 : 152}" y2="${ty}" stroke="#0f172a" stroke-width="${isMajor ? 1.8 : 1}"/>`;
+        if (isMajor) {
+          ticks += `<text x="132" y="${ty + 4}" font-size="10" text-anchor="end" fill="#0f172a" font-family="monospace">${ml}</text>`;
+        }
+      }
+
+      // Ukuran benda tak beraturan sebanding akar pangkat 3 dari volume
+      const rScale = Math.cbrt(vObj / 35);
+      const objY = submerged ? (yBottom - 26 * rScale) : 34;
+
+      // Zoom meniskus
+      const zoomTopLabel = vNow + 10;
+      const zoomBotLabel = Math.max(0, vNow - 10);
+
+      return `
+      <svg viewBox="0 0 480 280" width="100%" height="auto" role="img" aria-label="Simulasi Gelas Ukur mengukur benda tak beraturan dan neraca digital">
+        <!-- Meja Lab -->
+        <rect x="0" y="246" width="480" height="34" rx="6" fill="#e7d6ba"/>
+
+        <!-- Alas Gelas Ukur -->
+        <ellipse cx="185" cy="245" rx="52" ry="8" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+
+        <!-- Benda di atas atau di dalam gelas ukur -->
+        <g transform="translate(185, ${objY}) scale(${rScale.toFixed(2)})">
+          <path d="M-18,-8 C-22,-18 -6,-24 8,-19 C22,-14 24,4 16,14 C6,22 -14,20 -20,8 Z" fill="${mat.color}" stroke="${mat.stroke}" stroke-width="2"/>
+          <line x1="0" y1="-20" x2="0" y2="${submerged ? -170 : -34}" stroke="#64748b" stroke-width="1" stroke-dasharray="3 2"/>
+        </g>
+
+        <!-- Air dalam Gelas Ukur (Transparan) -->
+        <rect x="138" y="${yWater}" width="94" height="${waterH}" fill="rgba(14, 165, 233, 0.38)"/>
+        <!-- Meniskus Cekung di permukaan air -->
+        <path d="M138,${yWater - 4} Q185,${yWater + 5} 232,${yWater - 4}" stroke="#0284c7" stroke-width="2.5" fill="none"/>
+        <ellipse cx="185" cy="${yWater}" rx="47" ry="4" fill="rgba(56, 189, 248, 0.25)"/>
+
+        <!-- Dinding Kaca Gelas Ukur -->
+        <rect x="138" y="32" width="94" height="213" rx="4" fill="none" stroke="#334155" stroke-width="2.2"/>
+        <text x="185" y="24" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#334155">Gelas Ukur (mL)</text>
+        ${ticks}
+
+        <!-- Garis Mata Sejajar Meniskus -->
+        <line x1="238" y1="${yWater}" x2="288" y2="${yWater}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+        <!-- Kaca Pembesar Meniskus di Kanan Atas -->
+        <g transform="translate(295, 28)">
+          <rect x="0" y="0" width="165" height="112" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+          <text x="82" y="18" font-size="11" font-weight="bold" text-anchor="middle" fill="#0369a1">Zoom Meniskus Cekung</text>
+          <rect x="35" y="58" width="95" height="36" fill="rgba(14, 165, 233, 0.35)"/>
+          <path d="M35,50 Q82,66 130,50" stroke="#0284c7" stroke-width="3" fill="none"/>
+          <line x1="22" y1="58" x2="142" y2="58" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <text x="82" y="79" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="monospace">${vNow} mL</text>
+          <text x="82" y="103" font-size="9.5" text-anchor="middle" fill="#475569">Baca tepat di dasar lengkungan</text>
+          <text x="26" y="38" font-size="9" text-anchor="end" fill="#64748b" font-family="monospace">${zoomTopLabel}</text>
+          <text x="26" y="94" font-size="9" text-anchor="end" fill="#64748b" font-family="monospace">${zoomBotLabel}</text>
+        </g>
+
+        <!-- Neraca Digital + Suhu di Kanan Bawah -->
+        <g transform="translate(295, 160)">
+          <rect x="0" y="0" width="165" height="82" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+          <text x="82" y="18" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#334155">Neraca &amp; Termometer</text>
+          <rect x="14" y="25" width="137" height="24" rx="4" fill="#064e3b"/>
+          <text x="82" y="42" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#6ee7b7" font-family="monospace">m = ${fmtID(mat.density * vObj, 1)} g</text>
+          <text x="82" y="68" font-size="10.5" text-anchor="middle" fill="#0f172a" font-family="monospace">T_air = ${appState.mission3.tempC} °C (${fmtID(appState.mission3.tempC + 273.15, 2)} K)</text>
+        </g>
+      </svg>`;
+    }
+
+    /* SVG Jangka Sorong Interaktif (Ketelitian 0,01 cm) */
+    function renderCaliperSVG(valHundredths) {
+      const valCm = valHundredths / 100;
+      const su = Math.floor(valHundredths / 10) / 10;
+      const sn = valHundredths % 10;
+      const pxPerCm = 68;
+      const originX = 48;
+      const jawX = originX + valCm * pxPerCm;
+
+      let mainTicks = "";
+      for (let mm = 0; mm <= 55; mm++) {
+        const x = originX + (mm / 10) * pxPerCm;
+        const isCm = mm % 10 === 0;
+        const isHalf = mm % 5 === 0 && !isCm;
+        const h = isCm ? 22 : (isHalf ? 16 : 10);
+        mainTicks += `<line x1="${x}" y1="78" x2="${x}" y2="${78 - h}" stroke="#0f172a" stroke-width="${isCm ? 1.8 : 1}"/>`;
+        if (isCm) {
+          mainTicks += `<text x="${x}" y="50" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a" font-family="monospace">${mm / 10}</text>`;
+        }
+      }
+
+      /* 10 skala nonius = 0,9 cm -> tiap strip = 0,09 cm */
+      let vernierTicks = "";
+      for (let k = 0; k <= 10; k++) {
+        const vx = jawX + k * 0.09 * pxPerCm;
+        const isMatch = k === sn;
+        vernierTicks += `<line x1="${vx}" y1="80" x2="${vx}" y2="${k % 5 === 0 ? 104 : 97}" stroke="${isMatch ? "#dc2626" : "#0f172a"}" stroke-width="${isMatch ? 2.4 : 1.1}"/>`;
+        if (k === 0 || k === 5 || k === 10 || isMatch) {
+          vernierTicks += `<text x="${vx}" y="117" font-size="10" font-weight="${isMatch ? "bold" : "normal"}" text-anchor="middle" fill="${isMatch ? "#dc2626" : "#0f172a"}" font-family="monospace">${k}</text>`;
+        }
+      }
+
+      return `
+      <svg viewBox="0 0 470 155" width="100%" height="auto" role="img" aria-label="Simulator Jangka Sorong dengan skala utama dan skala nonius">
+        <!-- Batang Skala Utama -->
+        <rect x="20" y="34" width="435" height="44" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+        <!-- Rahang Tetap -->
+        <path d="M20,78 L48,78 L48,132 L28,112 L20,78 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+        <!-- Benda di antara rahang -->
+        <rect x="48" y="88" width="${Math.max(2, jawX - 48)}" height="24" rx="3" fill="#d97706" opacity="0.75"/>
+        <!-- Skala Utama -->
+        ${mainTicks}
+        <text x="438" y="50" font-size="10" font-weight="bold" fill="#475569">cm</text>
+
+        <!-- Rahang Geser & Skala Nonius -->
+        <g>
+          <rect x="${jawX - 4}" y="79" width="94" height="46" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M${jawX},79 L${jawX},142 L${jawX + 14},122 L${jawX + 14},79 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+          ${vernierTicks}
+        </g>
+        <text x="235" y="148" font-size="10.5" text-anchor="middle" fill="#475569">
+          Garis merah menunjukkan skala nonius ke-${sn} yang paling berimpit dengan skala utama (SU = ${fmtID(su, 1)} cm)
+        </text>
+      </svg>`;
+    }
+
+    /* SVG Mikrometer Sekrup Interaktif (Ketelitian 0,01 mm) */
+    function renderMicrometerSVG(valHundredths) {
+      const valMm = valHundredths / 100;
+      const wholeHalf = Math.floor(valHundredths / 50) * 0.5;
+      const thimbleVal = valHundredths % 50;
+      const pxPerMm = 20;
+      const originX = 48;
+      const edgeX = originX + valMm * pxPerMm;
+
+      let sleeveTicks = "";
+      for (let m = 0; m <= 12; m++) {
+        const x = originX + m * pxPerMm;
+        sleeveTicks += `<line x1="${x}" y1="75" x2="${x}" y2="55" stroke="#0f172a" stroke-width="1.5"/>`;
+        if (m % 2 === 0) {
+          sleeveTicks += `<text x="${x}" y="48" font-size="10" text-anchor="middle" fill="#0f172a" font-family="monospace">${m}</text>`;
+        }
+        if (m < 12) {
+          const xHalf = x + 0.5 * pxPerMm;
+          sleeveTicks += `<line x1="${xHalf}" y1="75" x2="${xHalf}" y2="90" stroke="#0f172a" stroke-width="1.2"/>`;
+        }
+      }
+
+      /* Garis skala putar di sekitar nilai thimbleVal */
+      let thimbleTicks = "";
+      for (let offset = -3; offset <= 3; offset++) {
+        const num = (thimbleVal + offset + 50) % 50;
+        const y = 75 - offset * 12;
+        const isCenter = offset === 0;
+        thimbleTicks += `<line x1="${edgeX}" y1="${y}" x2="${edgeX + 16}" y2="${y}" stroke="${isCenter ? "#dc2626" : "#0f172a"}" stroke-width="${isCenter ? 2.4 : 1.2}"/>`;
+        if (num % 5 === 0 || isCenter) {
+          thimbleTicks += `<text x="${edgeX + 22}" y="${y + 3.5}" font-size="10" font-weight="${isCenter ? "bold" : "normal"}" fill="${isCenter ? "#dc2626" : "#0f172a"}" font-family="monospace">${num}</text>`;
+        }
+      }
+
+      return `
+      <svg viewBox="0 0 470 155" width="100%" height="auto" role="img" aria-label="Simulator Mikrometer Sekrup dengan selubung utama dan selubung putar">
+        <!-- Poros Utama -->
+        <rect x="30" y="34" width="${Math.max(40, edgeX - 30)}" height="82" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+        <line x1="36" y1="75" x2="${edgeX}" y2="75" stroke="#0f172a" stroke-width="2"/>
+        ${sleeveTicks}
+
+        <!-- Selubung Putar (Thimble) -->
+        <rect x="${edgeX}" y="22" width="110" height="106" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+        ${thimbleTicks}
+
+        <text x="235" y="148" font-size="10.5" text-anchor="middle" fill="#475569">
+          Skala Utama terlihat = ${fmtID(wholeHalf, 1)} mm &middot; Skala Putar sejajar garis tengah = ${thimbleVal}
+        </text>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       RENDERER PER TAHAP (MISI 0 - MISI 8)
+       ========================================================================= */
+    function renderApp() {
+      document.documentElement.classList.toggle("large-font", appState.largeFont);
+      document.getElementById("btnFontSize").textContent = appState.largeFont ? "Aa-" : "Aa+";
+      document.getElementById("btnSound").textContent = appState.soundEnabled ? "Suara: Aktif" : "Suara: Bisu";
+
+      const metaName = appState.identity.name.trim()
+        ? `${appState.identity.name} (${appState.identity.className || "-"})`
+        : "Belum masuk";
+      document.getElementById("metaStudentName").textContent = metaName;
+
+      const gam = computeGamification();
+      const pct = Math.round((gam.completedCount / 8) * 100);
+      document.getElementById("progressLabel").textContent = `Progres Investigasi: ${gam.completedCount} dari 8 tahap selesai`;
+      document.getElementById("topPoints").textContent = gam.totalPoints;
+      document.getElementById("topBadges").textContent = `${Math.min(7, gam.earnedBadges.length)}/7`;
+      document.getElementById("topLevel").textContent = gam.level;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressBar").setAttribute("aria-valuenow", String(pct));
+
+      renderStepper(gam);
+      renderCurrentStage(gam);
+    }
+
+    function renderStepper(gam) {
+      const nav = document.getElementById("stepperNav");
+      nav.innerHTML = APP_CONFIG.missions.map(m => {
+        const isActive = appState.currentStage === m.id;
+        const isDone = m.id < 8 && validateStage(m.id).length === 0;
+        const locked = m.id > appState.unlockedStage;
+        return `
+          <button type="button"
+            class="step-btn ${isActive ? "active" : ""} ${!isActive && isDone ? "done" : ""}"
+            ${locked ? "disabled" : ""}
+            onclick="goToStage(${m.id})">
+            <span>${isDone ? "✓" : (locked ? "🔒" : "•")}</span>
+            <span>${escapeHTML(m.short)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderStageNavFooter(stageId, nextLabel = "Lanjut ke Misi Berikutnya") {
+      const prevBtn = stageId > 0
+        ? `<button type="button" class="btn btn-ghost" onclick="goToStage(${stageId - 1})">← Kembali</button>`
+        : `<span></span>`;
+      const nextBtn = stageId < 8
+        ? `<button type="button" class="btn btn-primary" onclick="attemptNextStage(${stageId})">${escapeHTML(nextLabel)} →</button>`
+        : `<span></span>`;
+      return `<div class="stage-footer">${prevBtn}${nextBtn}</div>`;
+    }
+
+    function renderCurrentStage(gam) {
+      const c = document.getElementById("stageContainer");
+      const s = appState.currentStage;
+      if (s === 0) c.innerHTML = renderStage0();
+      else if (s === 1) c.innerHTML = renderStage1();
+      else if (s === 2) c.innerHTML = renderStage2();
+      else if (s === 3) c.innerHTML = renderStage3();
+      else if (s === 4) {
+        c.innerHTML = renderStage4();
+        setTimeout(drawMission4Chart, 30);
+      }
+      else if (s === 5) c.innerHTML = renderStage5();
+      else if (s === 6) c.innerHTML = renderStage6();
+      else if (s === 7) c.innerHTML = renderStage7();
+      else if (s === 8) c.innerHTML = renderStage8(gam);
+    }
+
+    /* TAHAP 0: IDENTITAS & PEMBUKA */
+    function renderStage0() {
+      return `
+        <section class="card-3d">
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem;">
+            ${escapeHTML(APP_CONFIG.gradePhase)} &middot; ${escapeHTML(APP_CONFIG.subject)} &middot; ${escapeHTML(APP_CONFIG.duration)}
+          </div>
+          <h1 style="font-size: clamp(1.5rem, 3vw, 2.15rem); margin-bottom: 0.75rem;">
+            ${escapeHTML(APP_CONFIG.topic)}
+          </h1>
+          ${renderMascotBanner("Halo, calon Detektif Sains SMP Negeri 10 Jember! Koperasi dan kebun sekolah kita baru menerima kiriman balok kayu jati, batu kali Bedadung, biji kopi Jember, dan kotak edamame. Yuk bantu saya mengukur semuanya dengan tepat menggunakan Lab Maya!")}
+
+          <div class="grid-2">
+            <div class="surface-subtle">
+              <h2 style="font-size: 1.15rem;">Kartu Identitas Detektif</h2>
+              <div class="field-group">
+                <label class="field-label" for="idName">Nama Lengkap Siswa *</label>
+                <input id="idName" class="input-ctrl" type="text" placeholder="Contoh: Siti Aminah" value="${escapeHTML(appState.identity.name)}" oninput="updateIdentity('name', this.value)" />
+              </div>
+              <div class="grid-2" style="gap: 0.75rem;">
+                <div class="field-group">
+                  <label class="field-label" for="idClass">Kelas *</label>
+                  <input id="idClass" class="input-ctrl" type="text" placeholder="Contoh: 7A" value="${escapeHTML(appState.identity.className)}" oninput="updateIdentity('className', this.value)" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="idAbsent">Nomor Absen *</label>
+                  <input id="idAbsent" class="input-ctrl" type="number" min="1" max="50" placeholder="Contoh: 12" value="${escapeHTML(appState.identity.absent)}" oninput="updateIdentity('absent', this.value)" />
+                </div>
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="idDate">Tanggal Praktikum</label>
+                <input id="idDate" class="input-ctrl tabular" type="date" value="${escapeHTML(appState.identity.date)}" onchange="updateIdentity('date', this.value)" />
+              </div>
+            </div>
+
+            <div class="surface-wood">
+              <h2 style="font-size: 1.15rem;">Tujuan Pembelajaran Hari Ini</h2>
+              <ul style="margin: 0.5rem 0 0 1.15rem; padding: 0; font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.45rem;">
+                ${APP_CONFIG.learningObjectives.map(tp => `<li>${escapeHTML(tp)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          ${renderStageNavFooter(0, "Mulai Investigasi (Misi 1)")}
+        </section>
+      `;
+    }
+
+    /* TAHAP 1: TEMUKAN MASALAH */
+    function renderStage1() {
+      const handCm = Number(appState.mission1.handSizeSlider);
+      const tableLengthCm = 120;
+      const spans = tableLengthCm / handCm;
+      return `
+        <section class="card-3d">
+          <h2>Misi 1: Temukan Masalah di Kebun &amp; Lab Sekolah</h2>
+          ${renderMascotBanner("Dua siswa di SMPN 10 Jember mengukur panjang meja praktikum yang sama persis (120 cm) memakai jengkal tangan masing-masing, tetapi hasilnya berbeda! Selain itu, kita juga menemukan batu kali Bedadung yang bentuknya tidak beraturan.")}
+
+          <div class="surface-subtle" style="margin-bottom: 1.25rem;">
+            <h3 style="font-size: 1.05rem;">Simulasi Pemantik: Satuan Tak Baku (Jengkal) vs Satuan Baku (cm)</h3>
+            <p style="font-size: 0.92rem; color: var(--text-muted);">
+              Geser slider ukuran 1 jengkal pengukur untuk melihat bagaimana hasil pengukuran meja sepanjang <strong class="tabular">120 cm</strong> berubah-ubah!
+            </p>
+            <div class="slider-block">
+              <div class="slider-head">
+                <label for="handSlider">Panjang 1 Jengkal Tangan Pengukur</label>
+                <span class="slider-val">${fmtID(handCm, 0)} cm</span>
+              </div>
+              <input id="handSlider" type="range" min="12" max="24" step="1" value="${handCm}" oninput="updateM1Slider(this.value)" />
+            </div>
+            <div class="grid-2" style="gap: 0.85rem;">
+              <div style="background:#ffffff; border:1px solid var(--border-soft); border-radius:10px; padding:0.75rem;">
+                <div style="font-size:0.84rem; color:var(--text-muted);">Hasil Ukur Tak Baku (Jengkal)</div>
+                <div class="tabular" id="m1SpanOutput" style="font-size:1.3rem; font-weight:700; color:var(--accent-amber);">${fmtID(spans, 2)} jengkal</div>
+              </div>
+              <div style="background:#ffffff; border:1px solid var(--border-soft); border-radius:10px; padding:0.75rem;">
+                <div style="font-size:0.84rem; color:var(--text-muted);">Hasil Ukur Baku (Penggaris Meteran)</div>
+                <div class="tabular" style="font-size:1.3rem; font-weight:700; color:var(--accent-primary);">120,00 cm (1,20 m)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m1Why">1. Mengapa pengukuran meja dengan jengkal menghasilkan angka berbeda, sedangkan penggaris selalu sama? *</label>
+            <textarea id="m1Why" class="textarea-ctrl" placeholder="Tuliskan penjelasanmu tentang satuan tak baku dan satuan baku..." oninput="updateM1Field('whyDifferent', this.value)">${escapeHTML(appState.mission1.whyDifferent)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m1Hyp">2. Dugaan Awal (Hipotesis): Bagaimana cara mengukur volume batu kali Bedadung yang permukaannya melengkung tak beraturan? *</label>
+            <textarea id="m1Hyp" class="textarea-ctrl" placeholder="Tuliskan ide atau dugaan awalmu sebelum mencoba Lab Maya..." oninput="updateM1Field('hypothesisStone', this.value)">${escapeHTML(appState.mission1.hypothesisStone)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m1Quest">3. Rumuskan 1 pertanyaan penyelidikan yang ingin kamu buktikan di Lab Maya: *</label>
+            <input id="m1Quest" class="input-ctrl" type="text" placeholder="Contoh: Apakah kenaikan volume air sama dengan volume benda yang dicelupkan?" value="${escapeHTML(appState.mission1.inquiryQuestion)}" oninput="updateM1Field('inquiryQuestion', this.value)" />
+          </div>
+
+          ${renderStageNavFooter(1)}
+        </section>
+      `;
+    }
+
+    /* TAHAP 2: PELAJARI KONSEP */
+    function renderStage2() {
+      const tab = appState.mission2.activeTab;
+      const cmVal = Number(appState.mission2.convValueCm);
+
+      let tabContent = "";
+      if (tab === "pokok") {
+        tabContent = `
+          <div class="surface-subtle">
+            <h3 style="font-size: 1.05rem;">7 Besaran Pokok (Sistem Internasional / SI) &amp; Alat Ukur</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted);">Besaran pokok adalah besaran yang satuannya telah ditetapkan terlebih dahulu dan tidak diturunkan dari besaran lain.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Besaran Pokok</th><th>Satuan SI</th><th>Simbol</th><th>Alat Ukur Sesuai</th></tr></thead>
+                <tbody>
+                  <tr><td>Panjang</td><td>meter</td><td class="tabular">m</td><td>Mistar, Meteran, Jangka Sorong, Mikrometer Sekrup</td></tr>
+                  <tr><td>Massa</td><td>kilogram</td><td class="tabular">kg</td><td>Neraca Tiga Lengan, Neraca Digital</td></tr>
+                  <tr><td>Waktu</td><td>sekon</td><td class="tabular">s</td><td>Stopwatch, Arloji</td></tr>
+                  <tr><td>Suhu</td><td>kelvin</td><td class="tabular">K</td><td>Termometer</td></tr>
+                  <tr><td>Kuat Arus Listrik</td><td>ampere</td><td class="tabular">A</td><td>Amperemeter</td></tr>
+                  <tr><td>Intensitas Cahaya</td><td>kandela</td><td class="tabular">cd</td><td>Luxmeter / Fotometer</td></tr>
+                  <tr><td>Jumlah Zat</td><td>mol</td><td class="tabular">mol</td><td>Dihitung dari massa dan massa molar</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (tab === "turunan") {
+        tabContent = `
+          <div class="surface-subtle">
+            <h3 style="font-size: 1.05rem;">Besaran Turunan &amp; Eksplorasi Konversi Satuan</h3>
+            <p style="font-size:0.9rem;">Besaran turunan tersusun dari besaran pokok, misalnya <strong>Luas</strong> (<span class="tabular">m²</span>) dan <strong>Volume</strong> (<span class="tabular">m³</span>). Dalam lab sering dipakai <span class="tabular">cm³</span> dan <span class="tabular">mL</span>, di mana <strong class="tabular">1 mL = 1 cm³</strong> dan <strong class="tabular">1 L = 1.000 cm³</strong>.</p>
+            <div class="slider-block" style="background:#ffffff; padding:0.9rem; border-radius:10px; border:1px solid var(--border-soft);">
+              <div class="slider-head">
+                <label for="convSlider">Slider Konversi Panjang:</label>
+                <span class="slider-val" id="convCmDisp">${fmtID(cmVal, 0)} cm</span>
+              </div>
+              <input id="convSlider" type="range" min="10" max="500" step="10" value="${cmVal}" oninput="updateM2ConvSlider(this.value)" />
+              <div class="grid-3" style="margin-top:0.65rem; gap:0.65rem;">
+                <div class="surface-subtle" style="padding:0.6rem;">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Dalam Milimeter</div>
+                  <div class="tabular" id="convMmOut" style="font-weight:700;">${fmtID(cmVal * 10, 0)} mm</div>
+                </div>
+                <div class="surface-subtle" style="padding:0.6rem;">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Dalam Meter (SI)</div>
+                  <div class="tabular" id="convMOut" style="font-weight:700;">${fmtID(cmVal / 100, 2)} m</div>
+                </div>
+                <div class="surface-subtle" style="padding:0.6rem;">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Dalam Kilometer</div>
+                  <div class="tabular" id="convKmOut" style="font-weight:700;">${fmtID(cmVal / 100000, 5)} km</div>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.65rem; margin-bottom:0;">
+              <strong>Konversi Suhu:</strong> <span class="tabular">T(K) = t(°C) + 273,15</span> (pada tingkat SMP sering dibulatkan menjadi <span class="tabular">+ 273</span>).
+            </p>
+          </div>`;
+      } else if (tab === "presisi") {
+        tabContent = `
+          <div class="surface-subtle">
+            <h3 style="font-size: 1.05rem;">Ketelitian Alat Ukur Panjang</h3>
+            <ul style="margin:0.4rem 0 0 1.2rem; padding:0; display:flex; flex-direction:column; gap:0.55rem; font-size:0.92rem;">
+              <li><strong>Mistar / Penggaris:</strong> Ketelitian <span class="tabular">0,1 cm (1 mm)</span>. Cocok mengukur panjang meja, buku, atau balok.</li>
+              <li><strong>Jangka Sorong:</strong> Ketelitian <span class="tabular">0,01 cm (0,1 mm)</span>. Cocok mengukur diameter luar, diameter dalam pipa, atau kedalaman lubang kecil. Rumus bacaan: <span class="tabular">SU + (SN × 0,01 cm)</span>.</li>
+              <li><strong>Mikrometer Sekrup:</strong> Ketelitian <span class="tabular">0,01 mm (0,001 cm)</span>. Sangat teliti untuk benda sangat tipis seperti ketebalan kertas, kawat, atau daun kopi. Rumus bacaan: <span class="tabular">SU + (SP × 0,01 mm)</span>.</li>
+            </ul>
+          </div>`;
+      } else {
+        tabContent = `
+          <div class="surface-subtle">
+            <h3 style="font-size: 1.05rem;">Mengukur Benda Beraturan vs Benda Tak Beraturan</h3>
+            <div class="grid-2" style="gap:0.85rem;">
+              <div style="background:#ffffff; border:1px solid var(--border-soft); border-radius:10px; padding:0.85rem;">
+                <strong>Benda Beraturan (Balok, Kubus, Silinder)</strong>
+                <p style="font-size:0.88rem; margin-top:0.35rem; margin-bottom:0;">
+                  Dimensi dapat diukur langsung dengan mistar/jangka sorong.
+                  <br/>Luas Alas Balok: <span class="tabular">A = p × l</span>
+                  <br/>Volume Balok: <span class="tabular">V = p × l × t</span>
+                </p>
+              </div>
+              <div style="background:#ffffff; border:1px solid var(--border-soft); border-radius:10px; padding:0.85rem;">
+                <strong>Benda Tak Beraturan (Batu, Biji Kopi)</strong>
+                <p style="font-size:0.88rem; margin-top:0.35rem; margin-bottom:0;">
+                  Diukur dengan <strong>metode perpindahan air</strong> memakai gelas ukur.
+                  <br/>Volume Benda: <span class="tabular">V = V_akhir - V_awal</span>
+                  <br/>Syarat: benda tenggelam seluruhnya, tidak larut/menyerap air, dan mata membaca tepat di dasar meniskus cekung.
+                </p>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const cls = appState.mission2.classification;
+      const mat = appState.mission2.matching;
+
+      return `
+        <section class="card-3d">
+          <h2>Misi 2: Pelajari Konsep Dasar Pengukuran</h2>
+          ${renderMascotBanner("Sebelum masuk ke Lab Maya, pelajari 4 kartu konsep di bawah ini lalu selesaikan latihan klasifikasi dan pencocokan alat!")}
+
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn ${tab === "pokok" ? "active" : ""}" onclick="setM2Tab('pokok')">A. Besaran Pokok &amp; SI</button>
+            <button type="button" class="tab-btn ${tab === "turunan" ? "active" : ""}" onclick="setM2Tab('turunan')">B. Besaran Turunan &amp; Konversi</button>
+            <button type="button" class="tab-btn ${tab === "presisi" ? "active" : ""}" onclick="setM2Tab('presisi')">C. Alat Ukur Presisi</button>
+            <button type="button" class="tab-btn ${tab === "volume" ? "active" : ""}" onclick="setM2Tab('volume')">D. Beraturan vs Tak Beraturan</button>
+          </div>
+
+          <div style="margin-bottom: 1.4rem;">${tabContent}</div>
+
+          <h3 style="font-size: 1.1rem;">Latihan Pemahaman Konsep *</h3>
+          <div class="grid-2" style="gap: 1rem;">
+            <div class="surface-subtle">
+              <strong style="display:block; margin-bottom:0.5rem;">1. Kelompokkan ke Besaran Pokok atau Turunan:</strong>
+              ${["panjang", "luas", "massa", "volume"].map(key => `
+                <div class="field-group" style="margin-bottom:0.65rem;">
+                  <label class="field-label" style="text-transform:capitalize;" for="cls_${key}">${key}</label>
+                  <select id="cls_${key}" class="select-ctrl" onchange="updateM2Class('${key}', this.value)">
+                    <option value="">-- Pilih jenis besaran --</option>
+                    <option value="pokok" ${cls[key] === "pokok" ? "selected" : ""}>Besaran Pokok</option>
+                    <option value="turunan" ${cls[key] === "turunan" ? "selected" : ""}>Besaran Turunan</option>
+                  </select>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="surface-subtle">
+              <strong style="display:block; margin-bottom:0.5rem;">2. Pilih Alat Ukur Paling Tepat &amp; Konversi Cepat:</strong>
+              <div class="field-group" style="margin-bottom:0.65rem;">
+                <label class="field-label" for="mat_diam">Diameter dalam selang irigasi (ketelitian 0,01 cm)</label>
+                <select id="mat_diam" class="select-ctrl" onchange="updateM2Match('diameter', this.value)">
+                  <option value="">-- Pilih alat ukur --</option>
+                  <option value="jangka_sorong" ${mat.diameter === "jangka_sorong" ? "selected" : ""}>Jangka Sorong</option>
+                  <option value="mikrometer" ${mat.diameter === "mikrometer" ? "selected" : ""}>Mikrometer Sekrup</option>
+                  <option value="neraca" ${mat.diameter === "neraca" ? "selected" : ""}>Neraca Tiga Lengan</option>
+                  <option value="stopwatch" ${mat.diameter === "stopwatch" ? "selected" : ""}>Stopwatch</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin-bottom:0.65rem;">
+                <label class="field-label" for="mat_tebal">Ketebalan sehelai daun kopi (ketelitian 0,01 mm)</label>
+                <select id="mat_tebal" class="select-ctrl" onchange="updateM2Match('ketebalan', this.value)">
+                  <option value="">-- Pilih alat ukur --</option>
+                  <option value="jangka_sorong" ${mat.ketebalan === "jangka_sorong" ? "selected" : ""}>Jangka Sorong</option>
+                  <option value="mikrometer" ${mat.ketebalan === "mikrometer" ? "selected" : ""}>Mikrometer Sekrup</option>
+                  <option value="neraca" ${mat.ketebalan === "neraca" ? "selected" : ""}>Neraca Tiga Lengan</option>
+                  <option value="stopwatch" ${mat.ketebalan === "stopwatch" ? "selected" : ""}>Stopwatch</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin-bottom:0.65rem;">
+                <label class="field-label" for="mat_massa">Massa batu kali Bedadung (satuan SI: kg)</label>
+                <select id="mat_massa" class="select-ctrl" onchange="updateM2Match('massa', this.value)">
+                  <option value="">-- Pilih alat ukur --</option>
+                  <option value="jangka_sorong" ${mat.massa === "jangka_sorong" ? "selected" : ""}>Jangka Sorong</option>
+                  <option value="mikrometer" ${mat.massa === "mikrometer" ? "selected" : ""}>Mikrometer Sekrup</option>
+                  <option value="neraca" ${mat.massa === "neraca" ? "selected" : ""}>Neraca Tiga Lengan</option>
+                  <option value="stopwatch" ${mat.massa === "stopwatch" ? "selected" : ""}>Stopwatch</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin-bottom:0.65rem;">
+                <label class="field-label" for="mat_waktu">Lama waktu penyaringan air (satuan SI: s)</label>
+                <select id="mat_waktu" class="select-ctrl" onchange="updateM2Match('waktu', this.value)">
+                  <option value="">-- Pilih alat ukur --</option>
+                  <option value="jangka_sorong" ${mat.waktu === "jangka_sorong" ? "selected" : ""}>Jangka Sorong</option>
+                  <option value="mikrometer" ${mat.waktu === "mikrometer" ? "selected" : ""}>Mikrometer Sekrup</option>
+                  <option value="neraca" ${mat.waktu === "neraca" ? "selected" : ""}>Neraca Tiga Lengan</option>
+                  <option value="stopwatch" ${mat.waktu === "stopwatch" ? "selected" : ""}>Stopwatch</option>
+                </select>
+              </div>
+              <div class="grid-2" style="gap:0.65rem;">
+                <div>
+                  <label class="field-label" for="convMInp">250 cm = ... m</label>
+                  <input id="convMInp" class="input-ctrl tabular" type="text" placeholder="Contoh: 2,5" value="${escapeHTML(appState.mission2.convAnswerM)}" oninput="updateM2Field('convAnswerM', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label" for="convCm3Inp">1,5 L = ... cm³</label>
+                  <input id="convCm3Inp" class="input-ctrl tabular" type="text" placeholder="Contoh: 1500" value="${escapeHTML(appState.mission2.convAnswerCm3)}" oninput="updateM2Field('convAnswerCm3', this.value)" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem;">
+            <button type="button" class="btn btn-amber" onclick="checkMission2()">Periksa Jawaban Misi 2</button>
+            <div id="m2FeedbackArea">
+              ${appState.mission2.checked ? renderM2FeedbackHTML() : ""}
+            </div>
+          </div>
+
+          ${renderStageNavFooter(2, "Masuk ke Lab Maya (Misi 3)")}
+        </section>
+      `;
+    }
+
+    function renderM2FeedbackHTML() {
+      const s = appState.mission2.score;
+      const clsName = s === 10 ? "feedback-ok" : "feedback-warn";
+      return `
+        <div class="feedback-box ${clsName}">
+          <strong>Skor Latihan Konsep: ${s} / 10 benar.</strong>
+          ${s === 10
+            ? "Luar biasa! Kamu sudah menguasai besaran pokok, besaran turunan, konversi satuan, dan pemilihan alat ukur."
+            : "Petunjuk: Besaran pokok di sini adalah Panjang dan Massa; Luas dan Volume adalah besaran turunan. Ketelitian 0,01 cm milik Jangka Sorong, sedangkan 0,01 mm milik Mikrometer Sekrup. Ingat: 250 cm = 2,5 m dan 1,5 L = 1.500 cm³."}
+        </div>
+      `;
+    }
+
+    /* TAHAP 3: LAB MAYA (3 MODUL INTERAKTIF + TABEL DATA SIMULASI) */
+    function renderStage3() {
+      const m3 = appState.mission3;
+      const lab = m3.activeLab;
+
+      let labBody = "";
+      if (lab === "regular") {
+        const mat = APP_CONFIG.labMaterialsRegular.find(m => m.id === m3.regMaterial) || APP_CONFIG.labMaterialsRegular[0];
+        const area = m3.regP * m3.regL;
+        const vol = area * m3.regT;
+        const mass = mat.density * vol;
+        labBody = `
+          <div class="lab-split">
+            <div class="lab-stage">
+              <div style="font-weight:700; color:var(--accent-primary); margin-bottom:0.5rem;">
+                Panggung Lab A: Benda Beraturan (Balok &amp; Penggaris + Neraca)
+              </div>
+              <div id="regSvgWrap">${renderRegularLabSVG()}</div>
+              <div class="grid-3" style="gap:0.6rem; margin-top:0.75rem;">
+                <div style="background:#fff; padding:0.6rem; border-radius:8px; border:1px solid var(--border-soft);">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Luas Alas (p × l)</div>
+                  <div class="tabular" id="regAreaOut" style="font-weight:700; color:var(--accent-primary);">${fmtID(area, 2)} cm²</div>
+                  <div class="tabular" id="regAreaSI" style="font-size:0.75rem; color:var(--text-muted);">${fmtID(area / 10000, 4)} m²</div>
+                </div>
+                <div style="background:#fff; padding:0.6rem; border-radius:8px; border:1px solid var(--border-soft);">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Volume (p × l × t)</div>
+                  <div class="tabular" id="regVolOut" style="font-weight:700; color:var(--accent-sky);">${fmtID(vol, 2)} cm³</div>
+                  <div class="tabular" id="regVolSI" style="font-size:0.75rem; color:var(--text-muted);">${fmtID(vol / 1000000, 6)} m³</div>
+                </div>
+                <div style="background:#fff; padding:0.6rem; border-radius:8px; border:1px solid var(--border-soft);">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Massa pada Neraca</div>
+                  <div class="tabular" id="regMassOut" style="font-weight:700; color:var(--accent-amber);">${fmtID(mass, 1)} g</div>
+                  <div class="tabular" id="regMassSI" style="font-size:0.75rem; color:var(--text-muted);">${fmtID(mass / 1000, 4)} kg</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <h3 style="font-size:1.02rem; margin-bottom:0.75rem;">Panel Slider Aktivitas (Benda Beraturan)</h3>
+              <div class="field-group">
+                <label class="field-label" for="regMatSel">Pilih Jenis Bahan Sampel</label>
+                <select id="regMatSel" class="select-ctrl" onchange="updateRegParam('regMaterial', this.value)">
+                  ${APP_CONFIG.labMaterialsRegular.map(m => `<option value="${m.id}" ${m3.regMaterial === m.id ? "selected" : ""}>${escapeHTML(m.name)} (ρ = ${fmtID(m.density,2)} g/cm³)</option>`).join("")}
+                </select>
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="regPSlider">Panjang (p)</label><span class="slider-val" id="regPVal">${fmtID(m3.regP, 1)} cm</span></div>
+                <input id="regPSlider" type="range" min="${APP_CONFIG.sliderLimits.pMin}" max="${APP_CONFIG.sliderLimits.pMax}" step="${APP_CONFIG.sliderLimits.pStep}" value="${m3.regP}" oninput="updateRegParam('regP', this.value)" />
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="regLSlider">Lebar (l)</label><span class="slider-val" id="regLVal">${fmtID(m3.regL, 1)} cm</span></div>
+                <input id="regLSlider" type="range" min="${APP_CONFIG.sliderLimits.lMin}" max="${APP_CONFIG.sliderLimits.lMax}" step="${APP_CONFIG.sliderLimits.lStep}" value="${m3.regL}" oninput="updateRegParam('regL', this.value)" />
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="regTSlider">Tinggi (t)</label><span class="slider-val" id="regTVal">${fmtID(m3.regT, 1)} cm</span></div>
+                <input id="regTSlider" type="range" min="${APP_CONFIG.sliderLimits.tMin}" max="${APP_CONFIG.sliderLimits.tMax}" step="${APP_CONFIG.sliderLimits.tStep}" value="${m3.regT}" oninput="updateRegParam('regT', this.value)" />
+              </div>
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="recordRegularData()">+ Rekam Data Benda Beraturan ke Tabel</button>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem; margin-bottom:0;">
+                Rekam minimal <strong>3 variasi ukuran</strong> (tercatat: <span class="tabular">${m3.regularRecords.length}/3</span>).
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (lab === "irregular") {
+        const mat = APP_CONFIG.labMaterialsIrregular.find(m => m.id === m3.irrMaterial) || APP_CONFIG.labMaterialsIrregular[0];
+        const v1 = m3.irrSubmerged ? (Number(m3.irrV0) + Number(m3.irrVObj)) : Number(m3.irrV0);
+        const massG = mat.density * Number(m3.irrVObj);
+        labBody = `
+          <div class="lab-split">
+            <div class="lab-stage">
+              <div style="font-weight:700; color:var(--accent-sky); margin-bottom:0.5rem;">
+                Panggung Lab B: Benda Tak Beraturan (Metode Perpindahan Air)
+              </div>
+              <div id="irrSvgWrap">${renderIrregularLabSVG()}</div>
+              <div class="grid-3" style="gap:0.6rem; margin-top:0.75rem;">
+                <div style="background:#fff; padding:0.6rem; border-radius:8px; border:1px solid var(--border-soft);">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Volume Air Awal (V₀)</div>
+                  <div class="tabular" id="irrV0Out" style="font-weight:700;">${m3.irrV0} mL</div>
+                </div>
+                <div style="background:#fff; padding:0.6rem; border-radius:8px; border:1px solid var(--border-soft);">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Terbaca Sekarang (V₁)</div>
+                  <div class="tabular" id="irrV1Out" style="font-weight:700; color:var(--accent-sky);">${v1} mL</div>
+                </div>
+                <div style="background:#fff; padding:0.6rem; border-radius:8px; border:1px solid var(--border-soft);">
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Selisih Volume (V₁ - V₀)</div>
+                  <div class="tabular" id="irrDiffOut" style="font-weight:700; color:var(--accent-primary);">
+                    ${m3.irrSubmerged ? `${m3.irrVObj} cm³` : "Celupkan benda dulu"}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <h3 style="font-size:1.02rem; margin-bottom:0.75rem;">Panel Slider Aktivitas (Benda Tak Beraturan)</h3>
+              <div class="field-group">
+                <label class="field-label" for="irrMatSel">Pilih Sampel Benda Tenggelam</label>
+                <select id="irrMatSel" class="select-ctrl" onchange="updateIrrParam('irrMaterial', this.value)">
+                  ${APP_CONFIG.labMaterialsIrregular.map(m => `<option value="${m.id}" ${m3.irrMaterial === m.id ? "selected" : ""}>${escapeHTML(m.name)} (ρ = ${fmtID(m.density,2)} g/cm³)</option>`).join("")}
+                </select>
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="irrV0Slider">Volume Air Awal (V₀)</label><span class="slider-val" id="irrV0Val">${m3.irrV0} mL</span></div>
+                <input id="irrV0Slider" type="range" min="${APP_CONFIG.sliderLimits.v0Min}" max="${APP_CONFIG.sliderLimits.v0Max}" step="${APP_CONFIG.sliderLimits.v0Step}" value="${m3.irrV0}" oninput="updateIrrParam('irrV0', this.value)" />
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="irrVObjSlider">Ukuran Sampel Benda</label><span class="slider-val" id="irrVObjVal">${m3.irrVObj} cm³</span></div>
+                <input id="irrVObjSlider" type="range" min="${APP_CONFIG.sliderLimits.vObjMin}" max="${APP_CONFIG.sliderLimits.vObjMax}" step="${APP_CONFIG.sliderLimits.vObjStep}" value="${m3.irrVObj}" oninput="updateIrrParam('irrVObj', this.value)" />
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="irrTempSlider">Suhu Air Lab (Termometer)</label><span class="slider-val" id="irrTempVal">${m3.tempC} °C</span></div>
+                <input id="irrTempSlider" type="range" min="${APP_CONFIG.sliderLimits.tempMin}" max="${APP_CONFIG.sliderLimits.tempMax}" step="1" value="${m3.tempC}" oninput="updateIrrParam('tempC', this.value)" />
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.55rem;">
+                <button type="button" class="btn btn-sky" onclick="toggleSubmerge()">
+                  ${m3.irrSubmerged ? "↑ Angkat Benda dari Gelas Ukur" : "↓ Celupkan Benda ke Gelas Ukur"}
+                </button>
+                <button type="button" class="btn btn-primary" ${m3.irrSubmerged ? "" : "disabled"} onclick="recordIrregularData()">
+                  + Rekam Data Benda Tak Beraturan ke Tabel
+                </button>
+              </div>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem; margin-bottom:0;">
+                Celupkan benda dahulu, amati meniskus, lalu rekam minimal <strong>3 percobaan</strong> (tercatat: <span class="tabular">${m3.irregularRecords.length}/3</span>). Massa terbaca: <strong class="tabular">${fmtID(massG, 1)} g</strong>.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        /* Lab C: Jangka Sorong, Mikrometer Sekrup, Neraca Tiga Lengan */
+        const totalBalance = m3.balanceH + m3.balanceT + m3.balanceU;
+        labBody = `
+          <div class="grid-2">
+            <!-- Jangka Sorong -->
+            <div class="surface-subtle">
+              <h3 style="font-size:1.05rem;">1. Jangka Sorong (Ketelitian 0,01 cm)</h3>
+              <div id="caliperSvgWrap">${renderCaliperSVG(m3.caliperTargetHundredths)}</div>
+              <div class="slider-block" style="margin-top:0.5rem;">
+                <div class="slider-head"><label for="caliperSlider">Geser Rahang Jangka Sorong</label><span class="slider-val" id="caliperModeText">Uji Bacaanmu</span></div>
+                <input id="caliperSlider" type="range" min="40" max="420" step="1" value="${m3.caliperTargetHundredths}" oninput="updateCaliperSlider(this.value)" />
+              </div>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input id="caliperGuessInp" class="input-ctrl tabular" type="text" placeholder="Ketik bacaan (cm), mis. 2,34" value="${escapeHTML(m3.caliperGuess)}" oninput="updateM3Raw('caliperGuess', this.value)" />
+                <button type="button" class="btn btn-amber" onclick="verifyCaliper()">Cek Bacaan</button>
+              </div>
+              <div id="caliperFeedback">${m3.caliperStatus}</div>
+            </div>
+
+            <!-- Mikrometer Sekrup -->
+            <div class="surface-subtle">
+              <h3 style="font-size:1.05rem;">2. Mikrometer Sekrup (Ketelitian 0,01 mm)</h3>
+              <div id="microSvgWrap">${renderMicrometerSVG(m3.micrometerTargetHundredths)}</div>
+              <div class="slider-block" style="margin-top:0.5rem;">
+                <div class="slider-head"><label for="microSlider">Putar Selubung Mikrometer</label><span class="slider-val" id="microModeText">Uji Bacaanmu</span></div>
+                <input id="microSlider" type="range" min="120" max="1080" step="1" value="${m3.micrometerTargetHundredths}" oninput="updateMicroSlider(this.value)" />
+              </div>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input id="microGuessInp" class="input-ctrl tabular" type="text" placeholder="Ketik bacaan (mm), mis. 5,78" value="${escapeHTML(m3.micrometerGuess)}" oninput="updateM3Raw('micrometerGuess', this.value)" />
+                <button type="button" class="btn btn-amber" onclick="verifyMicro()">Cek Bacaan</button>
+              </div>
+              <div id="microFeedback">${m3.micrometerStatus}</div>
+            </div>
+          </div>
+
+          <!-- Neraca Tiga Lengan & Stopwatch -->
+          <div class="grid-2" style="margin-top:1rem;">
+            <div class="surface-subtle">
+              <h3 style="font-size:1.05rem;">3. Simulator Neraca Tiga Lengan</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted);">Geser beban pada ketiga lengan hingga seimbang:</p>
+              <div class="slider-block">
+                <div class="slider-head"><label for="balH">Lengan Ratusan (0–500 g)</label><span class="slider-val" id="balHVal">${m3.balanceH} g</span></div>
+                <input id="balH" type="range" min="0" max="500" step="100" value="${m3.balanceH}" oninput="updateBalance('balanceH', this.value)" />
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="balT">Lengan Puluhan (0–90 g)</label><span class="slider-val" id="balTVal">${m3.balanceT} g</span></div>
+                <input id="balT" type="range" min="0" max="90" step="10" value="${m3.balanceT}" oninput="updateBalance('balanceT', this.value)" />
+              </div>
+              <div class="slider-block">
+                <div class="slider-head"><label for="balU">Lengan Satuan (0,0–9,9 g)</label><span class="slider-val" id="balUVal">${fmtID(m3.balanceU, 1)} g</span></div>
+                <input id="balU" type="range" min="0" max="9.9" step="0.1" value="${m3.balanceU}" oninput="updateBalance('balanceU', this.value)" />
+              </div>
+              <div style="background:#fff; padding:0.75rem; border-radius:8px; border:1px solid var(--border-soft); font-weight:700;">
+                Total Massa Terbaca: <span class="tabular" id="balTotalOut" style="color:var(--accent-primary);">${fmtID(totalBalance, 1)} g</span>
+                (<span class="tabular" id="balKgOut">${fmtID(totalBalance / 1000, 4)} kg</span>)
+              </div>
+            </div>
+
+            <div class="surface-subtle">
+              <h3 style="font-size:1.05rem;">4. Stopwatch Pengukuran Waktu (SI: sekon)</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted);">Gunakan stopwatch untuk melatih ketepatan mengukur selang waktu reaksi pencelupan.</p>
+              <div style="background:#064e3b; color:#6ee7b7; border-radius:10px; padding:1rem; text-align:center; margin-bottom:0.85rem;">
+                <div class="tabular" id="stopwatchDisplay" style="font-size:2rem; font-weight:700;">00.00 s</div>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="swStart()">Mulai</button>
+                <button type="button" class="btn btn-amber btn-sm" onclick="swPause()">Jeda</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="swReset()">Reset</button>
+              </div>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.75rem; margin-bottom:0;">
+                Verifikasi bacaan Jangka Sorong atau Mikrometer Sekrup berhasil: <strong class="tabular">${m3.precisionVerifiedCount}</strong> kali (minimal 1 kali wajib).
+              </p>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="card-3d">
+          <h2>Misi 3: Lab Maya Pengukuran</h2>
+          ${renderMascotBanner("Selamat datang di Lab Maya! Lakukan percobaan di Tab A (Benda Beraturan), Tab B (Benda Tak Beraturan), dan verifikasi bacaan alat di Tab C. Rekam minimal 3 data untuk masing-masing benda.")}
+
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn ${lab === "regular" ? "active" : ""}" onclick="setM3Lab('regular')">Lab A: Benda Beraturan (${m3.regularRecords.length}/3)</button>
+            <button type="button" class="tab-btn ${lab === "irregular" ? "active" : ""}" onclick="setM3Lab('irregular')">Lab B: Benda Tak Beraturan (${m3.irregularRecords.length}/3)</button>
+            <button type="button" class="tab-btn ${lab === "precision" ? "active" : ""}" onclick="setM3Lab('precision')">Lab C: Alat Ukur Presisi (${m3.precisionVerifiedCount}/1)</button>
+          </div>
+
+          ${labBody}
+
+          <!-- Catatan Asumsi Simulasi (Wajib Terlihat) -->
+          <div class="surface-wood" style="margin-top:1.15rem; font-size:0.86rem;">
+            <strong>Asumsi &amp; Keterbatasan Simulasi:</strong>
+            Air murni bersuhu ${m3.tempC} °C tanpa penguapan; benda tak beraturan memiliki massa jenis lebih besar dari air sehingga tenggelam seluruhnya tanpa menyerap air atau menimbulkan gelembung udara; alat ukur dianggap terkalibrasi (kesalahan nol = 0).
+          </div>
+
+          <!-- Tabel Data Simulasi -->
+          <div style="margin-top:1.25rem;">
+            <h3 style="font-size:1.05rem;">Tabel Rekaman Eksperimen (Data Simulasi)</h3>
+            <div class="grid-2" style="gap:1rem;">
+              <div>
+                <div style="font-weight:700; font-size:0.88rem; margin-bottom:0.35rem;">Data Simulasi 1: Benda Beraturan</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>No</th><th>Sampel</th><th class="num">p×l×t (cm)</th><th class="num">Luas (cm²)</th><th class="num">Vol (cm³)</th><th class="num">Massa (g)</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                      ${m3.regularRecords.length === 0
+                        ? `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data terekam (min. 3 baris)</td></tr>`
+                        : m3.regularRecords.map((r, idx) => `
+                          <tr>
+                            <td class="tabular">${idx + 1}</td>
+                            <td>${escapeHTML(r.materialName)}</td>
+                            <td class="num">${fmtID(r.p,1)}×${fmtID(r.l,1)}×${fmtID(r.t,1)}</td>
+                            <td class="num">${fmtID(r.area, 1)}</td>
+                            <td class="num">${fmtID(r.volume, 1)}</td>
+                            <td class="num">${fmtID(r.mass, 1)}</td>
+                            <td><button type="button" class="btn btn-ghost btn-sm" onclick="deleteRegularRow(${idx})">Hapus</button></td>
+                          </tr>
+                        `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-weight:700; font-size:0.88rem; margin-bottom:0.35rem;">Data Simulasi 2: Benda Tak Beraturan</div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>No</th><th>Sampel</th><th class="num">V₀ (mL)</th><th class="num">V₁ (mL)</th><th class="num">V_benda (cm³)</th><th class="num">Massa (g)</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                      ${m3.irregularRecords.length === 0
+                        ? `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data terekam (min. 3 baris)</td></tr>`
+                        : m3.irregularRecords.map((r, idx) => `
+                          <tr>
+                            <td class="tabular">${idx + 1}</td>
+                            <td>${escapeHTML(r.materialName)}</td>
+                            <td class="num">${r.v0}</td>
+                            <td class="num">${r.v1}</td>
+                            <td class="num">${r.vObj}</td>
+                            <td class="num">${fmtID(r.mass, 1)}</td>
+                            <td><button type="button" class="btn btn-ghost btn-sm" onclick="deleteIrregularRow(${idx})">Hapus</button></td>
+                          </tr>
+                        `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Isian Variabel Penyelidikan -->
+          <div style="margin-top:1.25rem;" class="surface-subtle">
+            <h3 style="font-size:1.05rem;">Identifikasi Variabel Eksperimen *</h3>
+            <div class="grid-3" style="gap:0.85rem;">
+              <div>
+                <label class="field-label" for="varInd">Variabel Bebas (yang diubah)</label>
+                <input id="varInd" class="input-ctrl" type="text" placeholder="Contoh: Panjang, lebar, tinggi / ukuran benda" value="${escapeHTML(m3.varIndependent)}" oninput="updateM3Raw('varIndependent', this.value)" />
+              </div>
+              <div>
+                <label class="field-label" for="varDep">Variabel Terikat (yang diukur)</label>
+                <input id="varDep" class="input-ctrl" type="text" placeholder="Contoh: Volume benda dan kenaikan tinggi air" value="${escapeHTML(m3.varDependent)}" oninput="updateM3Raw('varDependent', this.value)" />
+              </div>
+              <div>
+                <label class="field-label" for="varCtrl">Variabel Kontrol (dibuat tetap)</label>
+                <input id="varCtrl" class="input-ctrl" type="text" placeholder="Contoh: Jenis bahan atau volume air awal V0" value="${escapeHTML(m3.varControl)}" oninput="updateM3Raw('varControl', this.value)" />
+              </div>
+            </div>
+            <div class="field-group" style="margin-top:0.85rem; margin-bottom:0;">
+              <label class="field-label" for="labNotes">Catatan Pengamatan Selama Menggunakan Lab Maya *</label>
+              <textarea id="labNotes" class="textarea-ctrl" placeholder="Tuliskan apa yang kamu amati pada ukuran balok, posisi meniskus air, dan hasil timbangan..." oninput="updateM3Raw('labNotes', this.value)">${escapeHTML(m3.labNotes)}</textarea>
+            </div>
+          </div>
+
+          ${renderStageNavFooter(3, "Lanjut Olah Data (Misi 4)")}
+        </section>
+      `;
+    }
+
+    /* TAHAP 4: OLAH DATA & GRAFIK KANVAS OTOMATIS */
+    function renderStage4() {
+      const regs = appState.mission3.regularRecords;
+      const irrs = appState.mission3.irregularRecords;
+      const allVols = [...regs.map(r => r.volume), ...irrs.map(r => r.vObj)];
+      const maxVol = allVols.length ? Math.max(...allVols) : 0;
+
+      const avgRegVol = regs.length ? regs.reduce((a, b) => a + b.volume, 0) / regs.length : 0;
+      const avgIrrVol = irrs.length ? irrs.reduce((a, b) => a + b.vObj, 0) / irrs.length : 0;
+
+      return `
+        <section class="card-3d">
+          <h2>Misi 4: Olah Data &amp; Grafik Otomatis (Matematika)</h2>
+          ${renderMascotBanner("Grafik di bawah ini dibuat otomatis dari Data Simulasi yang kamu rekam di Misi 3! Amati polanya lalu kerjakan tantangan konversi satuan SI.")}
+
+          <div class="grid-3" style="margin-bottom:1rem;">
+            <div class="surface-subtle">
+              <div style="font-size:0.82rem; color:var(--text-muted);">Rata-rata Volume Beraturan</div>
+              <div class="tabular" style="font-size:1.25rem; font-weight:700; color:var(--accent-primary);">${fmtID(avgRegVol, 2)} cm³</div>
+            </div>
+            <div class="surface-subtle">
+              <div style="font-size:0.82rem; color:var(--text-muted);">Rata-rata Volume Tak Beraturan</div>
+              <div class="tabular" style="font-size:1.25rem; font-weight:700; color:var(--accent-sky);">${fmtID(avgIrrVol, 2)} cm³</div>
+            </div>
+            <div class="surface-subtle">
+              <div style="font-size:0.82rem; color:var(--text-muted);">Volume Terbesar Tercatat</div>
+              <div class="tabular" style="font-size:1.25rem; font-weight:700; color:var(--accent-amber);">${fmtID(maxVol, 2)} cm³</div>
+            </div>
+          </div>
+
+          <div class="chart-container" style="margin-bottom:1.25rem;">
+            <div style="font-weight:700; font-size:0.94rem; margin-bottom:0.4rem;">
+              Grafik Perbandingan Volume Benda (cm³) — Data Simulasi Siswa
+            </div>
+            <canvas id="dataChartCanvas" width="840" height="320" aria-label="Grafik batang perbandingan volume benda beraturan dan tak beraturan"></canvas>
+          </div>
+
+          <div class="surface-subtle" style="margin-bottom:1rem;">
+            <h3 style="font-size:1.02rem;">Tantangan Konversi dari Data Milikmu Sendiri *</h3>
+            <p style="font-size:0.9rem;">Ambil nilai volume terbesar yang kamu peroleh di atas (<strong class="tabular">${fmtID(maxVol, 2)} cm³</strong>), lalu konversikan ke:</p>
+            <div class="grid-2" style="gap:0.85rem;">
+              <div>
+                <label class="field-label" for="m4M3">Dalam satuan SI meter kubik (m³) [dibagi 1.000.000]</label>
+                <input id="m4M3" class="input-ctrl tabular" type="text" placeholder="Contoh: 0,000120" value="${escapeHTML(appState.mission4.convBigVolumeM3)}" oninput="updateM4Field('convBigVolumeM3', this.value)" />
+              </div>
+              <div>
+                <label class="field-label" for="m4ML">Dalam satuan mililiter (mL) [ingat 1 cm³ = 1 mL]</label>
+                <input id="m4ML" class="input-ctrl tabular" type="text" placeholder="Contoh: 120" value="${escapeHTML(appState.mission4.convBigVolumeML)}" oninput="updateM4Field('convBigVolumeML', this.value)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m4Pattern">Interpretasi Pola Data &amp; Grafik: Bagaimana hubungan antara penambahan ukuran benda dengan volume air yang berpindah, serta mengapa benda sangat tipis butuh mikrometer sekrup? *</label>
+            <textarea id="m4Pattern" class="textarea-ctrl" placeholder="Tuliskan analisis polamu berdasarkan grafik dan percobaan Lab Maya..." oninput="updateM4Field('patternInterpretation', this.value)">${escapeHTML(appState.mission4.patternInterpretation)}</textarea>
+          </div>
+
+          ${renderStageNavFooter(4)}
+        </section>
+      `;
+    }
+
+    function drawMission4Chart() {
+      const canvas = document.getElementById("dataChartCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const items = [
+        ...appState.mission3.regularRecords.map((r, i) => ({ label: `Beraturan ${i + 1}`, val: r.volume, type: "reg" })),
+        ...appState.mission3.irregularRecords.map((r, i) => ({ label: `Tak Beraturan ${i + 1}`, val: r.vObj, type: "irr" }))
+      ];
+
+      if (items.length === 0) {
+        ctx.fillStyle = "#466355";
+        ctx.font = "16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Belum ada data Lab Maya yang direkam.", W / 2, H / 2);
+        return;
+      }
+
+      const padL = 64, padR = 24, padT = 36, padB = 56;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxV = Math.max(50, ...items.map(d => d.val)) * 1.15;
+
+      /* Garis kisi horizontal */
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.font = "12px monospace";
+      ctx.fillStyle = "#475569";
+      ctx.textAlign = "right";
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - (g / 4) * plotH;
+        const vLabel = Math.round((g / 4) * maxV);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(String(vLabel), padL - 8, y + 4);
+      }
+
+      /* Sumbu utama */
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(W - padR, padT + plotH);
+      ctx.stroke();
+
+      /* Label sumbu Y */
+      ctx.save();
+      ctx.translate(18, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillStyle = "#1e293b";
+      ctx.fillText("Volume (cm³)", 0, 0);
+      ctx.restore();
+
+      /* Batang grafik */
+      const slotW = plotW / items.length;
+      const barW = Math.min(54, slotW * 0.62);
+      items.forEach((d, idx) => {
+        const x = padL + idx * slotW + (slotW - barW) / 2;
+        const barH = (d.val / maxV) * plotH;
+        const y = padT + plotH - barH;
+        ctx.fillStyle = d.type === "reg" ? "#059669" : "#0284c7";
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(fmtID(d.val, 1), x + barW / 2, y - 6);
+
+        ctx.font = "11px sans-serif";
+        ctx.fillStyle = "#334155";
+        ctx.fillText(d.label, x + barW / 2, padT + plotH + 18);
+      });
+
+      /* Legenda sederhana */
+      ctx.fillStyle = "#059669";
+      ctx.fillRect(padL, 10, 12, 12);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Benda Beraturan (p×l×t)", padL + 18, 20);
+
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(padL + 185, 10, 12, 12);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillText("Benda Tak Beraturan (Gelas Ukur)", padL + 203, 20);
+    }
+
+    /* TAHAP 5: RANCANG SOLUSI STEM */
+    function renderStage5() {
+      const m5 = appState.mission5;
+      const toolOpts = `
+        <option value="">-- Pilih alat ukur --</option>
+        <option value="mistar">Mistar / Penggaris</option>
+        <option value="jangka_sorong">Jangka Sorong</option>
+        <option value="mikrometer">Mikrometer Sekrup</option>
+        <option value="gelas_ukur">Gelas Ukur + Air</option>
+        <option value="neraca">Neraca Tiga Lengan / Digital</option>
+        <option value="termometer">Termometer</option>
+      `;
+      function selWith(val) {
+        return toolOpts.replace(`value="${val}"`, `value="${val}" selected`);
+      }
+
+      return `
+        <section class="card-3d">
+          <h2>Misi 5: Rancang Solusi (Rekayasa STEM Lokal Jember)</h2>
+          ${renderMascotBanner("Koperasi Siswa SMP Negeri 10 Jember bekerja sama dengan pengrajin lokal ingin membuat Kit Standar Pengukuran Produk Daerah. Bantu rancang alat dan prosedurnya!")}
+
+          <div class="surface-subtle" style="margin-bottom:1.1rem;">
+            <h3 style="font-size:1.05rem;">1. Pilih Alat Ukur Paling Tepat untuk Setiap Sampel *</h3>
+            <div class="grid-2" style="gap:0.85rem;">
+              <div>
+                <label class="field-label" for="m5Stone">a. Volume batu hias Sungai Bedadung (tak beraturan)</label>
+                <select id="m5Stone" class="select-ctrl" onchange="updateM5Field('toolStone', this.value)">${selWith(m5.toolStone)}</select>
+              </div>
+              <div>
+                <label class="field-label" for="m5Skin">b. Ketebalan kulit ari biji kopi kering (sangat tipis)</label>
+                <select id="m5Skin" class="select-ctrl" onchange="updateM5Field('toolCoffeeSkin', this.value)">${selWith(m5.toolCoffeeSkin)}</select>
+              </div>
+              <div>
+                <label class="field-label" for="m5Box">c. Dimensi panjang-lebar-tinggi kotak kemasan edamame</label>
+                <select id="m5Box" class="select-ctrl" onchange="updateM5Field('toolBox', this.value)">${selWith(m5.toolBox)}</select>
+              </div>
+              <div>
+                <label class="field-label" for="m5Temp">d. Suhu ruang penjemuran biji kopi (SI: kelvin)</label>
+                <select id="m5Temp" class="select-ctrl" onchange="updateM5Field('toolTemp', this.value)">${selWith(m5.toolTemp)}</select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m5Proc">2. Rancangan Prosedur Kerja: Tuliskan langkah berurutan untuk mengukur volume dan massa batu hias secara akurat! *</label>
+            <textarea id="m5Proc" class="textarea-ctrl" placeholder="Langkah 1: ..., Langkah 2: ..., Langkah 3: ..." oninput="updateM5Field('designProcedure', this.value)">${escapeHTML(m5.designProcedure)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m5Reason">3. Alasan Ilmiah: Mengapa kulit biji kopi tidak cukup diukur dengan penggaris biasa? *</label>
+            <textarea id="m5Reason" class="textarea-ctrl" placeholder="Jelaskan berdasarkan ketelitian alat ukur..." oninput="updateM5Field('designReason', this.value)">${escapeHTML(m5.designReason)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m5Pred">4. Prediksi Kesalahan: Apa yang terjadi pada hasil pembacaan volume air di gelas ukur jika mata melihat dari atas (tidak sejajar dasar meniskus)? *</label>
+            <input id="m5Pred" class="input-ctrl" type="text" placeholder="Tuliskan prediksimu (kesalahan paralaks)..." value="${escapeHTML(m5.meniscusPrediction)}" oninput="updateM5Field('meniscusPrediction', this.value)" />
+          </div>
+
+          ${renderStageNavFooter(5)}
+        </section>
+      `;
+    }
+
+    /* TAHAP 6: SIMPULKAN & REFLEKSI */
+    function renderStage6() {
+      const m6 = appState.mission6;
+      return `
+        <section class="card-3d">
+          <h2>Misi 6: Simpulkan &amp; Refleksi Diri</h2>
+          ${renderMascotBanner("Saatnya membandingkan dugaan awalmu di Misi 1 dengan bukti nyata dari Lab Maya!")}
+
+          <div class="surface-wood" style="margin-bottom:1.15rem;">
+            <div style="font-size:0.84rem; font-weight:700; color:#92400e;">Mengingat Kembali Dugaan Awalmu di Misi 1:</div>
+            <p style="margin:0.25rem 0 0 0; font-style:italic;">"${escapeHTML(appState.mission1.hypothesisStone || "(Belum diisi)")}"</p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m6Conc">1. Kesimpulan Investigasi: Jelaskan apakah dugaan awalmu terbukti, serta simpulkan perbedaan cara mengukur volume benda beraturan dan tak beraturan dengan satuan SI! *</label>
+            <textarea id="m6Conc" class="textarea-ctrl" placeholder="Tuliskan kesimpulan lengkapmu..." oninput="updateM6Field('conclusionCompare', this.value)">${escapeHTML(m6.conclusionCompare)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m6Daily">2. Kaitan dengan Kehidupan Sehari-hari (di rumah / lingkungan Jember): *</label>
+            <textarea id="m6Daily" class="textarea-ctrl" placeholder="Contoh: Saat menakar air minum, membeli beras per kg, atau mengukur bahan kerajinan..." oninput="updateM6Field('dailyLifeLink', this.value)">${escapeHTML(m6.dailyLifeLink)}</textarea>
+          </div>
+
+          <div class="surface-subtle">
+            <label class="field-label" for="m6Rate">3. Seberapa paham kamu dengan materi Pengukuran &amp; Lab Maya hari ini? (1 = Perlu bimbingan lagi, 5 = Sangat paham)</label>
+            <div class="slider-block">
+              <div class="slider-head"><span>Tingkat Pemahaman Diri</span><span class="slider-val" id="m6RateVal">${m6.selfRating} / 5</span></div>
+              <input id="m6Rate" type="range" min="1" max="5" step="1" value="${m6.selfRating}" oninput="updateM6Rating(this.value)" />
+            </div>
+            <label class="field-label" for="m6Note">Hal yang paling menarik atau masih ingin ditanyakan kepada guru: *</label>
+            <input id="m6Note" class="input-ctrl" type="text" placeholder="Tuliskan refleksi singkatmu..." value="${escapeHTML(m6.reflectionNote)}" oninput="updateM6Field('reflectionNote', this.value)" />
+          </div>
+
+          ${renderStageNavFooter(6, "Lanjut Uji Evaluasi (Misi 7)")}
+        </section>
+      `;
+    }
+
+    /* TAHAP 7: EVALUASI (5 SOAL + UMPAN BALIK & PETUNJUK BERTINGKAT) */
+    function renderStage7() {
+      const m7 = appState.mission7;
+      return `
+        <section class="card-3d">
+          <h2>Misi 7: Uji Kasus Evaluasi Detektif Sains</h2>
+          ${renderMascotBanner("Selesaikan 5 soal kasus berikut untuk menguji ketangguhanmu. Kamu bisa memakai tombol Petunjuk jika ragu, dan lihat pembahasan lengkap setelah mengumpulkan jawaban!")}
+
+          <div style="display:flex; flex-direction:column; gap:1.15rem;">
+            ${APP_CONFIG.evalQuestions.map((q, qIdx) => {
+              const picked = m7.answers[q.id];
+              const hintLvl = m7.hintsUsed[q.id] || 0;
+              const isCorrect = picked === q.correct;
+              return `
+                <div class="surface-subtle">
+                  <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.25rem;">
+                    Soal ${qIdx + 1} dari ${APP_CONFIG.evalQuestions.length} &middot; ${escapeHTML(q.tp)}
+                  </div>
+                  <p style="font-weight:700; margin-bottom:0.7rem;">${escapeHTML(q.text)}</p>
+                  <div class="choice-list">
+                    ${q.options.map((opt, oIdx) => `
+                      <button type="button"
+                        class="choice-item ${picked === oIdx ? "selected" : ""}"
+                        ${m7.submitted ? "disabled" : ""}
+                        onclick="pickEvalAnswer('${q.id}', ${oIdx})">
+                        <span class="tabular" style="font-weight:700;">${String.fromCharCode(65 + oIdx)}.</span>
+                        <span>${escapeHTML(opt)}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                  ${!m7.submitted ? `
+                    <div style="margin-top:0.65rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="showQuestionHint('${q.id}')">
+                        ${hintLvl === 0 ? "Minta Petunjuk 1" : (hintLvl === 1 ? "Minta Petunjuk 2" : "Petunjuk Lengkap Tampil")}
+                      </button>
+                    </div>
+                  ` : ""}
+                  ${hintLvl >= 1 ? `<div class="feedback-box feedback-warn"><strong>Petunjuk 1:</strong> ${escapeHTML(q.hint1)}</div>` : ""}
+                  ${hintLvl >= 2 ? `<div class="feedback-box feedback-warn"><strong>Petunjuk 2:</strong> ${escapeHTML(q.hint2)}</div>` : ""}
+                  ${m7.submitted ? `
+                    <div class="feedback-box ${isCorrect ? "feedback-ok" : "feedback-err"}">
+                      <strong>${isCorrect ? "✓ Benar!" : "✕ Belum Tepat (Jawaban benar: " + String.fromCharCode(65 + q.correct) + ")"}</strong><br/>
+                      ${escapeHTML(q.explanation)}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div style="margin-top:1.25rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+            ${!m7.submitted
+              ? `<button type="button" class="btn btn-amber" onclick="submitEvaluation()">Kumpulkan Jawaban Evaluasi</button>`
+              : `<div class="feedback-box feedback-ok" style="margin-top:0; flex:1;">
+                   <strong>Nilai Evaluasi: <span class="tabular">${m7.score} / ${APP_CONFIG.evalQuestions.length}</span> (${Math.round((m7.score / APP_CONFIG.evalQuestions.length) * 100)}%)</strong> — Pembahasan lengkap sudah terbuka di atas.
+                 </div>`
+            }
+          </div>
+
+          ${renderStageNavFooter(7, "Lihat Rekap & Unduh PDF (Misi 8)")}
+        </section>
+      `;
+    }
+
+    /* TAHAP 8: REKAP, LENCANA, FAKTA SAINS & EKSPOR PDF */
+    function renderStage8(gam) {
+      const missingAll = [];
+      for (let i = 0; i <= 7; i++) {
+        const errs = validateStage(i);
+        if (errs.length > 0) missingAll.push({ stage: i, errs });
+      }
+      const readyPDF = missingAll.length === 0;
+
+      return `
+        <section class="card-3d">
+          <h2>Rekap Investigasi, Lencana &amp; Ekspor LKPD (PDF)</h2>
+          ${renderMascotBanner(readyPDF
+            ? `Selamat, ${escapeHTML(appState.identity.name)}! Semua misi tuntas. Kamu menyandang gelar "${gam.level}" dengan ${gam.totalPoints} poin. Sekarang unduh laporan PDF LKPD-mu!`
+            : "Masih ada beberapa isian wajib yang belum lengkap. Lengkapi daftar di bawah terlebih dahulu agar tombol Unduh PDF aktif.")}
+
+          <div class="grid-3" style="margin-bottom:1.25rem;">
+            <div class="surface-subtle">
+              <div style="font-size:0.82rem; color:var(--text-muted);">Identitas Siswa</div>
+              <div style="font-weight:700;">${escapeHTML(appState.identity.name || "-")}</div>
+              <div style="font-size:0.84rem; color:var(--text-muted);">Kelas ${escapeHTML(appState.identity.className || "-")} &middot; Absen ${escapeHTML(appState.identity.absent || "-")}</div>
+            </div>
+            <div class="surface-subtle">
+              <div style="font-size:0.82rem; color:var(--text-muted);">Skor Evaluasi &amp; Total Poin</div>
+              <div class="tabular" style="font-size:1.25rem; font-weight:700; color:var(--accent-primary);">
+                ${Math.round((appState.mission7.score / APP_CONFIG.evalQuestions.length) * 100)} / 100
+              </div>
+              <div style="font-size:0.84rem; color:var(--text-muted);">Total Poin Gamifikasi: <span class="tabular">${gam.totalPoints}</span></div>
+            </div>
+            <div class="surface-subtle">
+              <div style="font-size:0.82rem; color:var(--text-muted);">Pencapaian Level</div>
+              <div style="font-size:1.15rem; font-weight:800; color:var(--accent-amber);">${gam.level}</div>
+              <div style="font-size:0.84rem; color:var(--text-muted);">${escapeHTML(APP_CONFIG.schoolName)}</div>
+            </div>
+          </div>
+
+          <h3 style="font-size:1.1rem;">Koleksi Lencana Detektif Sains</h3>
+          <div class="badge-grid" style="margin-bottom:1.35rem;">
+            ${APP_CONFIG.missions.slice(0, 8).map(m => {
+              const earned = gam.earnedBadges.includes(m.id);
+              return `
+                <div class="badge-card ${earned ? "earned" : "locked"}">
+                  <div style="font-size:1.7rem; margin-bottom:0.25rem;">${earned ? "🏅" : "🔒"}</div>
+                  <div style="font-weight:700; font-size:0.9rem;">${escapeHTML(m.badge)}</div>
+                  <div style="font-size:0.78rem; color:var(--text-muted);">${earned ? "Tercapai" : "Belum Selesai"}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${!readyPDF ? `
+            <div class="feedback-box feedback-err" style="margin-bottom:1.25rem;">
+              <strong>Bagian yang perlu dilengkapi sebelum mengunduh PDF:</strong>
+              <ul style="margin:0.4rem 0 0 1.2rem; padding:0;">
+                ${missingAll.map(item => `
+                  <li>
+                    <a href="javascript:void(0)" onclick="goToStage(${item.stage})" style="color:inherit; font-weight:700;">
+                      ${escapeHTML(APP_CONFIG.missions[item.stage].title)}
+                    </a>: ${escapeHTML(item.errs.join("; "))}
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+          ` : ""}
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.5rem;">
+            <button type="button" class="btn btn-primary" ${readyPDF ? "" : "disabled"} onclick="exportPDF()">
+              Unduh LKPD Lengkap (PDF)
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="goToStage(3)">
+              Kembali ke Lab Maya
+            </button>
+          </div>
+
+          <!-- Fakta Sains / Sumber Rujukan -->
+          <div class="surface-subtle">
+            <h3 style="font-size:1.05rem;">Fakta Sains &amp; Sumber Rujukan</h3>
+            <ul style="margin:0.4rem 0 0 1.2rem; padding:0; font-size:0.88rem; color:var(--text-muted); display:flex; flex-direction:column; gap:0.35rem;">
+              ${APP_CONFIG.references.map(r => `<li>${escapeHTML(r)}</li>`).join("")}
+            </ul>
+          </div>
+
+          ${renderStageNavFooter(8)}
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       HANDLER INTERAKSI & PEMBARUAN DOM RINGAN (TANPA HILANG FOKUS SLIDER)
+       ========================================================================= */
+    function syncBacksound(resetPosition = false) {
+      const bgm = document.getElementById("bgmPlayer");
+      if (!bgm) return;
+      if (bgm.getAttribute("src") !== APP_CONFIG.backsoundUrl) {
+        bgm.setAttribute("src", APP_CONFIG.backsoundUrl);
+      }
+      bgm.loop = true;
+      bgm.volume = 0.28;
+      if (resetPosition) {
+        try { bgm.currentTime = 0; } catch (e) {}
+      }
+      if (appState.soundEnabled && appState.currentStage >= 1) {
+        if (bgm.paused) {
+          const p = bgm.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } else {
+        if (!bgm.paused) bgm.pause();
+      }
+    }
+
+    function goToStage(id) {
+      playClickTone();
+      appState.currentStage = id;
+      saveState();
+      syncBacksound();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function attemptNextStage(currentId) {
+      const missing = validateStage(currentId);
+      if (missing.length > 0) {
+        playTone(260, 0.14, "sawtooth", 0);
+        showInfoModal(
+          "Isian Wajib Belum Lengkap",
+          `<p>Mohon lengkapi bagian berikut sebelum melanjutkan ke misi berikutnya:</p>
+           <ul style="margin:0.4rem 0 0 1.2rem; padding:0;">
+             ${missing.map(m => `<li>${escapeHTML(m)}</li>`).join("")}
+           </ul>`
+        );
+        return;
+      }
+      playSuccessChime();
+      triggerConfetti();
+      const nextId = Math.min(8, currentId + 1);
+      appState.unlockedStage = Math.max(appState.unlockedStage, nextId);
+      appState.currentStage = nextId;
+      saveState();
+      syncBacksound();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateIdentity(key, val) {
+      appState.identity[key] = val;
+      saveState();
+      const metaName = appState.identity.name.trim()
+        ? `${appState.identity.name} (${appState.identity.className || "-"})`
+        : "Belum masuk";
+      document.getElementById("metaStudentName").textContent = metaName;
+    }
+
+    function updateM1Slider(val) {
+      const handCm = Number(val);
+      appState.mission1.handSizeSlider = handCm;
+      saveState();
+      const headEl = document.querySelector("#handSlider")?.previousElementSibling?.querySelector(".slider-val");
+      if (headEl) headEl.textContent = `${fmtID(handCm, 0)} cm`;
+      const outEl = document.getElementById("m1SpanOutput");
+      if (outEl) outEl.textContent = `${fmtID(120 / handCm, 2)} jengkal`;
+    }
+
+    function updateM1Field(key, val) {
+      appState.mission1[key] = val;
+      saveState();
+    }
+
+    function setM2Tab(tab) {
+      playClickTone();
+      appState.mission2.activeTab = tab;
+      saveState();
+      renderApp();
+    }
+
+    function updateM2ConvSlider(val) {
+      const cm = Number(val);
+      appState.mission2.convValueCm = cm;
+      saveState();
+      const disp = document.getElementById("convCmDisp");
+      if (disp) disp.textContent = `${fmtID(cm, 0)} cm`;
+      const mm = document.getElementById("convMmOut");
+      if (mm) mm.textContent = `${fmtID(cm * 10, 0)} mm`;
+      const m = document.getElementById("convMOut");
+      if (m) m.textContent = `${fmtID(cm / 100, 2)} m`;
+      const km = document.getElementById("convKmOut");
+      if (km) km.textContent = `${fmtID(cm / 100000, 5)} km`;
+    }
+
+    function updateM2Class(key, val) {
+      appState.mission2.classification[key] = val;
+      appState.mission2.checked = false;
+      saveState();
+    }
+
+    function updateM2Match(key, val) {
+      appState.mission2.matching[key] = val;
+      appState.mission2.checked = false;
+      saveState();
+    }
+
+    function updateM2Field(key, val) {
+      appState.mission2[key] = val;
+      appState.mission2.checked = false;
+      saveState();
+    }
+
+    function parseNumID(str) {
+      let s = String(str || "").trim().replace(/\s+/g, "");
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else {
+        s = s.replace(",", ".");
+      }
+      return Number(s);
+    }
+
+    function checkMission2() {
+      const c = appState.mission2.classification;
+      const m = appState.mission2.matching;
+      let s = 0;
+      if (c.panjang === "pokok") s++;
+      if (c.luas === "turunan") s++;
+      if (c.massa === "pokok") s++;
+      if (c.volume === "turunan") s++;
+      if (m.diameter === "jangka_sorong") s++;
+      if (m.ketebalan === "mikrometer") s++;
+      if (m.massa === "neraca") s++;
+      if (m.waktu === "stopwatch") s++;
+      if (Math.abs(parseNumID(appState.mission2.convAnswerM) - 2.5) < 0.01) s++;
+      if (Math.abs(parseNumID(appState.mission2.convAnswerCm3) - 1500) < 1) s++;
+
+      appState.mission2.score = s;
+      appState.mission2.checked = true;
+      saveState();
+      if (s >= 8) playSuccessChime();
+      else playClickTone();
+      renderApp();
+    }
+
+    /* Lab Maya Handlers */
+    function setM3Lab(lab) {
+      playClickTone();
+      appState.mission3.activeLab = lab;
+      saveState();
+      renderApp();
+    }
+
+    function updateRegParam(key, val) {
+      appState.mission3[key] = key === "regMaterial" ? val : Number(val);
+      saveState();
+      if (key === "regMaterial") {
+        renderApp();
+        return;
+      }
+      const m3 = appState.mission3;
+      const mat = APP_CONFIG.labMaterialsRegular.find(m => m.id === m3.regMaterial) || APP_CONFIG.labMaterialsRegular[0];
+      const area = m3.regP * m3.regL;
+      const vol = area * m3.regT;
+      const mass = mat.density * vol;
+
+      document.getElementById("regPVal").textContent = `${fmtID(m3.regP, 1)} cm`;
+      document.getElementById("regLVal").textContent = `${fmtID(m3.regL, 1)} cm`;
+      document.getElementById("regTVal").textContent = `${fmtID(m3.regT, 1)} cm`;
+      document.getElementById("regAreaOut").textContent = `${fmtID(area, 2)} cm²`;
+      document.getElementById("regAreaSI").textContent = `${fmtID(area / 10000, 4)} m²`;
+      document.getElementById("regVolOut").textContent = `${fmtID(vol, 2)} cm³`;
+      document.getElementById("regVolSI").textContent = `${fmtID(vol / 1000000, 6)} m³`;
+      document.getElementById("regMassOut").textContent = `${fmtID(mass, 1)} g`;
+      document.getElementById("regMassSI").textContent = `${fmtID(mass / 1000, 4)} kg`;
+      document.getElementById("regSvgWrap").innerHTML = renderRegularLabSVG();
+    }
+
+    function recordRegularData() {
+      const m3 = appState.mission3;
+      const mat = APP_CONFIG.labMaterialsRegular.find(m => m.id === m3.regMaterial) || APP_CONFIG.labMaterialsRegular[0];
+      const area = Number((m3.regP * m3.regL).toFixed(2));
+      const volume = Number((area * m3.regT).toFixed(2));
+      const mass = Number((mat.density * volume).toFixed(1));
+      m3.regularRecords.push({
+        materialName: mat.name,
+        p: m3.regP,
+        l: m3.regL,
+        t: m3.regT,
+        area,
+        volume,
+        mass
+      });
+      playSuccessChime();
+      saveState();
+      renderApp();
+    }
+
+    function deleteRegularRow(idx) {
+      playClickTone();
+      appState.mission3.regularRecords.splice(idx, 1);
+      saveState();
+      renderApp();
+    }
+
+    function updateIrrParam(key, val) {
+      appState.mission3[key] = key === "irrMaterial" ? val : Number(val);
+      saveState();
+      if (key === "irrMaterial") {
+        renderApp();
+        return;
+      }
+      const m3 = appState.mission3;
+      const v1 = m3.irrSubmerged ? (m3.irrV0 + m3.irrVObj) : m3.irrV0;
+      document.getElementById("irrV0Val").textContent = `${m3.irrV0} mL`;
+      document.getElementById("irrVObjVal").textContent = `${m3.irrVObj} cm³`;
+      document.getElementById("irrTempVal").textContent = `${m3.tempC} °C`;
+      document.getElementById("irrV0Out").textContent = `${m3.irrV0} mL`;
+      document.getElementById("irrV1Out").textContent = `${v1} mL`;
+      document.getElementById("irrDiffOut").textContent = m3.irrSubmerged ? `${m3.irrVObj} cm³` : "Celupkan benda dulu";
+      document.getElementById("irrSvgWrap").innerHTML = renderIrregularLabSVG();
+    }
+
+    function toggleSubmerge() {
+      playClickTone();
+      appState.mission3.irrSubmerged = !appState.mission3.irrSubmerged;
+      saveState();
+      renderApp();
+    }
+
+    function recordIrregularData() {
+      const m3 = appState.mission3;
+      if (!m3.irrSubmerged) return;
+      const mat = APP_CONFIG.labMaterialsIrregular.find(m => m.id === m3.irrMaterial) || APP_CONFIG.labMaterialsIrregular[0];
+      const v0 = m3.irrV0;
+      const vObj = m3.irrVObj;
+      const v1 = v0 + vObj;
+      const mass = Number((mat.density * vObj).toFixed(1));
+      m3.irregularRecords.push({
+        materialName: mat.name,
+        v0,
+        v1,
+        vObj,
+        mass
+      });
+      playSuccessChime();
+      saveState();
+      renderApp();
+    }
+
+    function deleteIrregularRow(idx) {
+      playClickTone();
+      appState.mission3.irregularRecords.splice(idx, 1);
+      saveState();
+      renderApp();
+    }
+
+    function updateCaliperSlider(val) {
+      appState.mission3.caliperTargetHundredths = Number(val);
+      appState.mission3.caliperStatus = "";
+      saveState();
+      document.getElementById("caliperSvgWrap").innerHTML = renderCaliperSVG(Number(val));
+      document.getElementById("caliperFeedback").innerHTML = "";
+    }
+
+    function verifyCaliper() {
+      const expected = appState.mission3.caliperTargetHundredths / 100;
+      const guess = parseNumID(appState.mission3.caliperGuess);
+      if (Number.isNaN(guess) || !appState.mission3.caliperGuess.trim()) {
+        appState.mission3.caliperStatus = `<div class="feedback-box feedback-warn">Masukkan angka bacaan terlebih dahulu (contoh: 2,34).</div>`;
+      } else if (Math.abs(guess - expected) < 0.005) {
+        playSuccessChime();
+        appState.mission3.precisionVerifiedCount++;
+        appState.mission3.caliperStatus = `<div class="feedback-box feedback-ok">✓ Tepat! Bacaan Jangka Sorong adalah <strong class="tabular">${fmtID(expected, 2)} cm</strong>.</div>`;
+      } else {
+        playTone(280, 0.12, "sawtooth", 0);
+        const su = Math.floor(appState.mission3.caliperTargetHundredths / 10) / 10;
+        const sn = appState.mission3.caliperTargetHundredths % 10;
+        appState.mission3.caliperStatus = `<div class="feedback-box feedback-err">Belum tepat. Petunjuk: Skala Utama = ${fmtID(su, 1)} cm dan Skala Nonius berimpit = ${sn} (× 0,01 cm).</div>`;
+      }
+      saveState();
+      renderApp();
+    }
+
+    function updateMicroSlider(val) {
+      appState.mission3.micrometerTargetHundredths = Number(val);
+      appState.mission3.micrometerStatus = "";
+      saveState();
+      document.getElementById("microSvgWrap").innerHTML = renderMicrometerSVG(Number(val));
+      document.getElementById("microFeedback").innerHTML = "";
+    }
+
+    function verifyMicro() {
+      const expected = appState.mission3.micrometerTargetHundredths / 100;
+      const guess = parseNumID(appState.mission3.micrometerGuess);
+      if (Number.isNaN(guess) || !appState.mission3.micrometerGuess.trim()) {
+        appState.mission3.micrometerStatus = `<div class="feedback-box feedback-warn">Masukkan angka bacaan terlebih dahulu (contoh: 5,78).</div>`;
+      } else if (Math.abs(guess - expected) < 0.005) {
+        playSuccessChime();
+        appState.mission3.precisionVerifiedCount++;
+        appState.mission3.micrometerStatus = `<div class="feedback-box feedback-ok">✓ Tepat! Bacaan Mikrometer Sekrup adalah <strong class="tabular">${fmtID(expected, 2)} mm</strong>.</div>`;
+      } else {
+        playTone(280, 0.12, "sawtooth", 0);
+        const su = Math.floor(appState.mission3.micrometerTargetHundredths / 50) * 0.5;
+        const sp = appState.mission3.micrometerTargetHundredths % 50;
+        appState.mission3.micrometerStatus = `<div class="feedback-box feedback-err">Belum tepat. Petunjuk: Skala Utama = ${fmtID(su, 1)} mm + (${sp} × 0,01 mm).</div>`;
+      }
+      saveState();
+      renderApp();
+    }
+
+    function updateBalance(key, val) {
+      appState.mission3[key] = Number(val);
+      saveState();
+      const m3 = appState.mission3;
+      const tot = m3.balanceH + m3.balanceT + m3.balanceU;
+      document.getElementById("balHVal").textContent = `${m3.balanceH} g`;
+      document.getElementById("balTVal").textContent = `${m3.balanceT} g`;
+      document.getElementById("balUVal").textContent = `${fmtID(m3.balanceU, 1)} g`;
+      document.getElementById("balTotalOut").textContent = `${fmtID(tot, 1)} g`;
+      document.getElementById("balKgOut").textContent = `${fmtID(tot / 1000, 4)} kg`;
+    }
+
+    let swTimer = null;
+    let swElapsedMs = 0;
+    let swLastTick = 0;
+    function swRender() {
+      const el = document.getElementById("stopwatchDisplay");
+      if (el) el.textContent = `${(swElapsedMs / 1000).toFixed(2)} s`;
+    }
+    function swStart() {
+      if (swTimer) return;
+      playClickTone();
+      swLastTick = performance.now();
+      swTimer = setInterval(() => {
+        const now = performance.now();
+        swElapsedMs += now - swLastTick;
+        swLastTick = now;
+        swRender();
+      }, 40);
+    }
+    function swPause() {
+      playClickTone();
+      if (swTimer) {
+        clearInterval(swTimer);
+        swTimer = null;
+      }
+    }
+    function swReset() {
+      swPause();
+      swElapsedMs = 0;
+      swRender();
+    }
+
+    function updateM3Raw(key, val) {
+      appState.mission3[key] = val;
+      saveState();
+    }
+
+    function updateM4Field(key, val) {
+      appState.mission4[key] = val;
+      saveState();
+    }
+
+    function updateM5Field(key, val) {
+      appState.mission5[key] = val;
+      saveState();
+    }
+
+    function updateM6Field(key, val) {
+      appState.mission6[key] = val;
+      saveState();
+    }
+
+    function updateM6Rating(val) {
+      appState.mission6.selfRating = Number(val);
+      saveState();
+      const el = document.getElementById("m6RateVal");
+      if (el) el.textContent = `${val} / 5`;
+    }
+
+    function pickEvalAnswer(qId, optIdx) {
+      if (appState.mission7.submitted) return;
+      playClickTone();
+      appState.mission7.answers[qId] = optIdx;
+      saveState();
+      renderApp();
+    }
+
+    function showQuestionHint(qId) {
+      playClickTone();
+      const cur = appState.mission7.hintsUsed[qId] || 0;
+      appState.mission7.hintsUsed[qId] = Math.min(2, cur + 1);
+      saveState();
+      renderApp();
+    }
+
+    function submitEvaluation() {
+      if (Object.keys(appState.mission7.answers).length < APP_CONFIG.evalQuestions.length) {
+        showInfoModal("Soal Belum Lengkap", "<p>Silakan pilih jawaban untuk seluruh 5 soal terlebih dahulu sebelum mengumpulkan.</p>");
+        return;
+      }
+      let score = 0;
+      APP_CONFIG.evalQuestions.forEach(q => {
+        if (appState.mission7.answers[q.id] === q.correct) score++;
+      });
+      appState.mission7.score = score;
+      appState.mission7.submitted = true;
+      saveState();
+      playSuccessChime();
+      triggerConfetti();
+      renderApp();
+    }
+
+    /* =========================================================================
+       EKSPOR PDF LENGKAP MENGGUNAKAN jsPDF + jsPDF-AutoTable
+       ========================================================================= */
+    function exportPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showInfoModal(
+          "Library PDF Belum Termuat",
+          "<p>Pastikan koneksi internet aktif saat pertama kali memuat halaman agar library jsPDF dari cdnjs dapat diunduh.</p>"
+        );
+        return;
+      }
+
+      /* Render ulang grafik kanvas di memori tersembunyi agar gambar grafik selalu mutakhir */
+      const offCanvas = document.createElement("canvas");
+      offCanvas.width = 840;
+      offCanvas.height = 320;
+      const origCanvas = document.getElementById("dataChartCanvas");
+      let chartImgData = "";
+      if (origCanvas) {
+        chartImgData = origCanvas.toDataURL("image/png");
+      } else {
+        offCanvas.id = "dataChartCanvas";
+        document.body.appendChild(offCanvas);
+        offCanvas.style.display = "none";
+        drawMission4Chart();
+        chartImgData = offCanvas.toDataURL("image/png");
+        document.body.removeChild(offCanvas);
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const margin = 15;
+      const maxW = pageW - margin * 2;
+      let y = 16;
+
+      function ensureSpace(needMm) {
+        if (y + needMm > 280) {
+          doc.addPage();
+          y = 16;
+        }
+      }
+
+      function addHeading(text) {
+        ensureSpace(14);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11.5);
+        doc.setTextColor(4, 120, 87);
+        doc.text(text, margin, y);
+        y += 5;
+        doc.setDrawColor(205, 224, 213);
+        doc.line(margin, y, pageW - margin, y);
+        y += 5;
+        doc.setTextColor(18, 38, 29);
+      }
+
+      function addParagraph(label, value) {
+        ensureSpace(12);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.text(label, margin, y);
+        y += 4.5;
+        doc.setFont("helvetica", "normal");
+        const lines = doc.splitTextToSize(String(value || "-"), maxW);
+        lines.forEach(line => {
+          ensureSpace(5.5);
+          doc.text(line, margin, y);
+          y += 4.5;
+        });
+        y += 2;
+      }
+
+      /* Kop Dokumen LKPD */
+      doc.setFillColor(4, 120, 87);
+      doc.rect(0, 0, pageW, 26, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text("LAPORAN LKPD LAB MAYA DETEKTIF SAINS", margin, 11);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text(`${APP_CONFIG.schoolName} | ${APP_CONFIG.gradePhase} | ${APP_CONFIG.subject}`, margin, 17.5);
+      doc.text(`Topik: ${APP_CONFIG.topic}`, margin, 23);
+
+      y = 34;
+      doc.setTextColor(18, 38, 29);
+      const gam = computeGamification();
+
+      /* Identitas & Ringkasan Skor */
+      doc.autoTable({
+        startY: y,
+        margin: { left: margin, right: margin },
+        theme: "grid",
+        styles: { fontSize: 9, cellPadding: 2.5 },
+        headStyles: { fillColor: [234, 244, 238], textColor: [18, 38, 29] },
+        head: [["Identitas Siswa", "Detail", "Capaian Detektif", "Nilai"]],
+        body: [
+          ["Nama Lengkap", appState.identity.name, "Level Akhir", gam.level],
+          ["Kelas / Absen", `${appState.identity.className} / No. ${appState.identity.absent}`, "Skor Evaluasi", `${Math.round((appState.mission7.score / APP_CONFIG.evalQuestions.length) * 100)} / 100`],
+          ["Tanggal Praktikum", appState.identity.date, "Total Poin & Lencana", `${gam.totalPoints} poin (${Math.min(7, gam.earnedBadges.length)}/7)`]
+        ]
+      });
+      y = doc.lastAutoTable.finalY + 8;
+
+      /* Tujuan Pembelajaran */
+      addHeading("Tujuan Pembelajaran");
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      APP_CONFIG.learningObjectives.forEach(tp => {
+        const lines = doc.splitTextToSize(tp, maxW);
+        lines.forEach(line => {
+          ensureSpace(5);
+          doc.text(line, margin, y);
+          y += 4.2;
+        });
+      });
+      y += 4;
+
+      /* Misi 1 & 2 */
+      addHeading("Misi 1 & Misi 2: Identifikasi Masalah & Konsep Dasar");
+      addParagraph("1. Mengapa hasil jengkal berbeda-beda dibanding penggaris?", appState.mission1.whyDifferent);
+      addParagraph("2. Dugaan Awal (Hipotesis) mengukur batu tak beraturan:", appState.mission1.hypothesisStone);
+      addParagraph("3. Pertanyaan Penyelidikan:", appState.mission1.inquiryQuestion);
+      addParagraph("4. Skor Latihan Konsep Misi 2 & Jawaban Konversi:", `Skor ${appState.mission2.score}/10 | 250 cm = ${appState.mission2.convAnswerM} m | 1,5 L = ${appState.mission2.convAnswerCm3} cm3`);
+
+      /* Misi 3: Tabel Data Simulasi */
+      addHeading("Misi 3: Rekaman Eksperimen Lab Maya (DATA SIMULASI)");
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8.5);
+      doc.text("Catatan: Seluruh angka di bawah adalah DATA SIMULASI dari lab maya interaktif.", margin, y);
+      y += 4;
+
+      doc.autoTable({
+        startY: y,
+        margin: { left: margin, right: margin },
+        theme: "striped",
+        styles: { fontSize: 8.5, cellPadding: 2 },
+        headStyles: { fillColor: [4, 120, 87], textColor: [255, 255, 255] },
+        head: [["No", "Benda Beraturan (DATA SIMULASI)", "p x l x t (cm)", "Luas (cm2)", "Volume (cm3)", "Massa (g)"]],
+        body: appState.mission3.regularRecords.map((r, i) => [
+          i + 1, r.materialName, `${r.p} x ${r.l} x ${r.t}`, fmtID(r.area, 1), fmtID(r.volume, 1), fmtID(r.mass, 1)
+        ])
+      });
+      y = doc.lastAutoTable.finalY + 6;
+
+      doc.autoTable({
+        startY: y,
+        margin: { left: margin, right: margin },
+        theme: "striped",
+        styles: { fontSize: 8.5, cellPadding: 2 },
+        headStyles: { fillColor: [2, 132, 199], textColor: [255, 255, 255] },
+        head: [["No", "Benda Tak Beraturan (DATA SIMULASI)", "V Awal (mL)", "V Akhir (mL)", "V Benda (cm3)", "Massa (g)"]],
+        body: appState.mission3.irregularRecords.map((r, i) => [
+          i + 1, r.materialName, r.v0, r.v1, r.vObj, fmtID(r.mass, 1)
+        ])
+      });
+      y = doc.lastAutoTable.finalY + 6;
+
+      addParagraph("Variabel Penyelidikan:", `Bebas: ${appState.mission3.varIndependent} | Terikat: ${appState.mission3.varDependent} | Kontrol: ${appState.mission3.varControl}`);
+      addParagraph("Catatan Pengamatan Lab Maya & Suhu Air:", `${appState.mission3.labNotes} (Suhu air lab: ${appState.mission3.tempC} °C / ${fmtID(appState.mission3.tempC + 273.15, 2)} K)`);
+
+      /* Misi 4: Grafik & Analisis */
+      addHeading("Misi 4: Grafik Perbandingan Volume (DATA SIMULASI) & Olah Data");
+      if (chartImgData) {
+        ensureSpace(72);
+        const imgH = (maxW * 320) / 840;
+        doc.addImage(chartImgData, "PNG", margin, y, maxW, imgH);
+        y += imgH + 5;
+      }
+      addParagraph("Konversi Volume Terbesar:", `${appState.mission4.convBigVolumeM3} m3 | ${appState.mission4.convBigVolumeML} mL`);
+      addParagraph("Interpretasi Pola Data & Ketelitian Alat:", appState.mission4.patternInterpretation);
+
+      /* Misi 5 & Misi 6 */
+      addHeading("Misi 5 & Misi 6: Rancangan Solusi STEM, Kesimpulan & Refleksi");
+      addParagraph("Pilihan Alat Koperasi Sekolah:", `Batu hias: ${appState.mission5.toolStone} | Kulit biji kopi: ${appState.mission5.toolCoffeeSkin} | Kotak edamame: ${appState.mission5.toolBox} | Suhu: ${appState.mission5.toolTemp}`);
+      addParagraph("Rancangan Prosedur Kerja:", appState.mission5.designProcedure);
+      addParagraph("Alasan Ilmiah Pemilihan Alat:", appState.mission5.designReason);
+      addParagraph("Prediksi Kesalahan Meniskus (Paralaks):", appState.mission5.meniscusPrediction);
+      addParagraph("Kesimpulan Akhir:", appState.mission6.conclusionCompare);
+      addParagraph("Kaitan Kehidupan Sehari-hari:", appState.mission6.dailyLifeLink);
+      addParagraph("Refleksi Diri Siswa:", `Pemahaman diri: ${appState.mission6.selfRating}/5 — ${appState.mission6.reflectionNote}`);
+
+      /* Misi 7: Rincian Evaluasi */
+      addHeading("Misi 7: Rekap Hasil Evaluasi");
+      doc.autoTable({
+        startY: y,
+        margin: { left: margin, right: margin },
+        theme: "grid",
+        styles: { fontSize: 8.5, cellPadding: 2 },
+        headStyles: { fillColor: [217, 119, 6], textColor: [255, 255, 255] },
+        head: [["No", "Topik Soal", "Jawaban Siswa", "Kunci", "Status"]],
+        body: APP_CONFIG.evalQuestions.map((q, idx) => {
+          const ans = appState.mission7.answers[q.id];
+          const ok = ans === q.correct;
+          return [
+            idx + 1,
+            q.tp,
+            ans !== undefined ? String.fromCharCode(65 + ans) : "-",
+            String.fromCharCode(65 + q.correct),
+            ok ? "Benar" : "Salah"
+          ];
+        })
+      });
+      y = doc.lastAutoTable.finalY + 8;
+
+      ensureSpace(12);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8.5);
+      doc.setTextColor(70, 99, 85);
+      doc.text(`Dicetak pada: ${new Date().toLocaleString("id-ID")} | Media Pembelajaran Interaktif ${APP_CONFIG.schoolName}`, margin, y);
+
+      const safeName = (appState.identity.name || "Siswa").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      doc.save(`LKPD_Pengukuran_Benda_Beraturan_Tak_Beraturan_${safeName}.pdf`);
+      playSuccessChime();
+    }
+
+    /* =========================================================================
+       KONTROL MODAL & HEADER GLOBAL
+       ========================================================================= */
+    document.getElementById("btnFontSize").addEventListener("click", () => {
+      playClickTone();
+      appState.largeFont = !appState.largeFont;
+      saveState();
+      renderApp();
+    });
+
+    document.getElementById("btnSound").addEventListener("click", () => {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      syncBacksound();
+      renderApp();
+      if (appState.soundEnabled) playClickTone();
+    });
+
+    document.getElementById("btnResetModal").addEventListener("click", () => {
+      playClickTone();
+      document.getElementById("resetModal").classList.add("open");
+    });
+
+    document.getElementById("btnCancelReset").addEventListener("click", () => {
+      document.getElementById("resetModal").classList.remove("open");
+    });
+
+    document.getElementById("btnConfirmReset").addEventListener("click", () => {
+      swReset();
+      appState = createInitialState();
+      saveState();
+      syncBacksound(true);
+      document.getElementById("resetModal").classList.remove("open");
+      renderApp();
+    });
+
+    document.getElementById("btnCloseInfo").addEventListener("click", () => {
+      document.getElementById("infoModal").classList.remove("open");
+    });
+
+    /* Tutup modal dengan tombol Escape */
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        document.getElementById("resetModal").classList.remove("open");
+        document.getElementById("infoModal").classList.remove("open");
+      }
+    });
+
+    /* Pastikan backsound aktif saat interaksi pertama bila halaman dimuat ulang di tengah misi */
+    document.addEventListener("pointerdown", () => {
+      if (appState.currentStage >= 1 && appState.soundEnabled) {
+        syncBacksound();
+      }
+    });
+
+    /* Inisialisasi awal */
+    renderApp();
+  </script>
+</body>
+</html>

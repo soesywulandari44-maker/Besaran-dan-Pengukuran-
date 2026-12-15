@@ -1,0 +1,6 @@
+{
+  "name": "Detektif Sains: Simulasi Pengukuran — SMPN 10 Jember",
+  "description": "Media pembelajaran interaktif IPA Kelas 7 Fase D berbasis STEM dengan Lab Maya pengukuran benda beraturan dan tak beraturan, alat ukur presisi, grafik otomatis, dan ekspor LKPD PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
